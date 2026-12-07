@@ -1,0 +1,18 @@
+# Persönliche Daten und Ausgaben
+daten/
+Export/
+Versionen/
+build/
+dist/
+*.spec
+installer/payload.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# Nur lokal (PC-Infos, Übergabe-Notizen)
+UEBERGABE.md
+PROJEKT-INFO.md
+NOTIZ_*.md
+.claude/

@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="de" data-theme="gold_violett">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A3 – All Accounts</title>
+<link rel="icon" href="/logo.svg">
+<style>
+/* ---------- Farbwelten (wie ARGOS-Tracker / ABEM Vault) ---------- */
+:root,[data-theme="gold_violett"]{
+  --bg:#09090c;--side:#0f0f14;--card:#14141a;--card2:#1b1b23;--line:#2a2a35;--line-gold:#6b5418;
+  --text:#ecebf2;--muted:#9a99a8;--gold:#e3b23c;--gold-2:#f5cf6a;--gold-soft:rgba(227,178,60,.12);
+  --violet:#9b4dff;--violet-2:#c18bff;--violet-soft:rgba(155,77,255,.16);
+  --accent:var(--gold);--accent-text:#141008;--head:var(--gold);
+  --ok:#30d158;--ok-soft:rgba(48,209,88,.14);--bad:#ff453a;--bad-soft:rgba(255,69,58,.13);--warn:#ffb340;--warn-soft:rgba(255,179,64,.14);
+  --glow:0 0 0 1px rgba(155,77,255,.35),0 8px 30px rgba(155,77,255,.12);
+  --hero:linear-gradient(135deg,rgba(155,77,255,.22),rgba(227,178,60,.10) 60%,transparent);
+  color-scheme:dark;
+}
+[data-theme="gold_grau"]{
+  --bg:#18181b;--side:#141416;--card:#1f1f23;--card2:#26262b;--line:#34343b;--line-gold:#8a6a1c;
+  --text:#ececef;--muted:#a1a1aa;--gold:#e0a526;--gold-2:#f0c35a;--gold-soft:rgba(224,165,38,.12);
+  --violet:#e0a526;--violet-2:#f0c35a;--violet-soft:rgba(224,165,38,.10);
+  --accent:var(--gold);--accent-text:#16120a;--head:var(--gold);
+  --glow:0 0 0 1px rgba(224,165,38,.30);--hero:linear-gradient(135deg,rgba(224,165,38,.14),transparent 70%);
+}
+[data-theme="fear_greed"]{
+  --bg:#0c0610;--side:#120914;--card:#160b1b;--card2:#1c0f24;--line:#2a1b33;--line-gold:#7a5a2c;
+  --text:#f4eef8;--muted:#a397ae;--gold:#f6b860;--gold-2:#ffd08a;--gold-soft:rgba(246,184,96,.10);
+  --violet:#d65ac9;--violet-2:#ec8fe2;--violet-soft:rgba(214,90,201,.15);
+  --accent:var(--gold);--accent-text:#1a0f05;--head:var(--gold);
+  --glow:0 0 0 1px rgba(214,90,201,.35),0 8px 30px rgba(214,90,201,.12);
+  --hero:radial-gradient(ellipse 70% 90% at 30% 0%,rgba(120,40,110,.35),transparent 70%);
+}
+[data-theme="klassisch"]{
+  --bg:#f5f6f8;--side:#ffffff;--card:#ffffff;--card2:#f7f8fa;--line:#e3e6eb;--line-gold:#c9d3ea;
+  --text:#1d2330;--muted:#667085;--gold:#2457d6;--gold-2:#2457d6;--gold-soft:#e8eefc;
+  --violet:#2457d6;--violet-2:#2457d6;--violet-soft:#e8eefc;--accent:#2457d6;--accent-text:#fff;--head:#1d2330;
+  --ok:#1a9a52;--ok-soft:#e5f5ec;--bad:#c4321c;--bad-soft:#fdecea;--warn:#b54708;--warn-soft:#fdf0e3;
+  --glow:0 1px 3px rgba(0,0,0,.06);--hero:none;color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--gold)}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Titelleiste (nur im Windows-Programm) ---------- */
+#titlebar{position:fixed;top:0;left:0;right:0;height:40px;z-index:40;display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;
+  background:var(--side);border-bottom:1px solid var(--line-gold);user-select:none}
+.tb-title{color:var(--gold);font-weight:700;font-size:14px;margin-left:4px}
+.tbtn{width:32px;height:24px;border:1px solid var(--gold);border-radius:5px;display:flex;align-items:center;justify-content:center;
+  color:var(--gold);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;padding:0;line-height:1}
+.tbtn i{display:block;width:11px;height:2px;background:var(--gold)}
+.tbtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.tbtn:hover{filter:brightness(1.3)}
+.tbtn.close{color:#fff;background:#8a1c1c;box-shadow:inset 0 0 0 1px var(--bg)}
+.tbtn.wide{width:auto;padding:0 9px;font-size:12px}
+body.desktop{padding-top:40px}
+body.desktop aside{top:40px;height:calc(100vh - 40px)}
+.rz{position:fixed;z-index:50}
+.rz.l{left:0;top:0;bottom:0;width:5px;cursor:ew-resize}.rz.r{right:0;top:0;bottom:0;width:5px;cursor:ew-resize}
+.rz.b{left:0;right:0;bottom:0;height:5px;cursor:ns-resize}.rz.t{left:0;right:0;top:0;height:4px;cursor:ns-resize}
+.rz.br{right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize}.rz.bl{left:0;bottom:0;width:12px;height:12px;cursor:nesw-resize}
+
+/* ---------- Grundgerüst ---------- */
+.shell{display:flex;min-height:100vh}
+body.desktop .shell{min-height:calc(100vh - 40px)}
+aside{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line-gold);padding:16px 12px;display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;margin:0 4px 12px}
+.brand b{font-size:17px;color:var(--head);line-height:1.15}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.side-search{width:100%;margin:0 0 8px}
+.navlabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 6px 2px}
+.navbtn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--text);padding:8px 11px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;font-size:14px}
+.navbtn:hover{border-color:var(--line-gold)}
+.navbtn.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.navbtn .ic{width:20px;text-align:center;flex:none}
+.navbtn .cnt{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600}
+.navbtn .cnt.vi{background:var(--violet);color:#fff;border-radius:99px;padding:0 7px}
+.navbtn.add{background:transparent;border-style:dashed;color:var(--muted);font-weight:500}
+.side-foot{margin-top:auto;padding:10px 4px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted)}
+main{flex:1;min-width:0;padding:24px 30px 80px;max-width:1240px}
+h1.page{font-size:23px;color:var(--head);margin:0 0 2px;display:flex;align-items:center;gap:10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16.5px;margin:0 0 10px;color:var(--head);display:flex;align-items:center;gap:8px}
+.card h3{font-size:14.5px;margin:14px 0 6px;color:var(--text)}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+.spacer{flex:1}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr}}
+.hero{background:var(--hero),var(--card);border:1px solid var(--line-gold);border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:var(--glow)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.stat b{display:block;font-size:22px;color:var(--gold);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+
+/* ---------- Knöpfe & Felder ---------- */
+.btn{background:var(--accent);color:var(--accent-text);border:1px solid var(--accent);border-radius:8px;padding:8px 15px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;font-size:14px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--gold);border-color:var(--line-gold)}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.danger{background:var(--bad-soft);color:var(--bad);border:1px solid rgba(255,69,58,.45)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.ibtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:7px;min-width:30px;height:28px;padding:0 7px;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ibtn:hover{border-color:var(--gold);color:var(--gold)}
+.ibtn.open{border-color:var(--violet);background:var(--violet-soft);color:var(--violet-2);font-weight:700}
+input,select,textarea{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold);vertical-align:-3px;margin:0 6px 0 0}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+.field{margin-bottom:12px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.check{display:flex;align-items:center;gap:2px;cursor:pointer;font-size:14px;margin:4px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.vi{background:var(--violet-soft);color:var(--violet-2)}.pill.go{background:var(--gold-soft);color:var(--gold)}.pill.mu{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:99px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--line-gold)}
+.chip.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);font-weight:700}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{background:none;border:1px solid transparent;color:var(--muted);font:inherit;font-weight:600;font-size:13px;padding:5px 11px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--gold-soft);border-color:var(--line-gold);color:var(--gold)}
+
+/* ---------- Tabelle ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line-gold);background:var(--card2);white-space:nowrap;position:sticky;top:0}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--gold-soft)}
+td.name{font-weight:700;cursor:pointer}
+td.name .dom{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.star{cursor:pointer;font-size:17px;color:var(--line);background:none;border:0;padding:0}
+.star.on{color:var(--gold)}
+.pw{font-family:Consolas,monospace;letter-spacing:.08em}
+.avatar{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex:none}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .big{font-size:40px}
+
+/* ---------- Kacheln ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text);text-align:left;font:inherit;font-size:14px}
+.tile:hover{border-color:var(--gold)}
+.tile .n{margin-left:auto;color:var(--muted);font-weight:600}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:14px}
+.li .when{min-width:118px;font-weight:700;color:var(--gold);font-size:13px}
+.li .t{flex:1;min-width:0}
+
+/* ---------- Serien ---------- */
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:12px}
+.scard.soon{border-color:var(--line-gold);box-shadow:var(--glow)}
+.scard img,.scard .noimg{width:72px;height:102px;object-fit:cover;border-radius:8px;flex:none;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.scard .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.scard .ttl{font-weight:800;font-size:15.5px;line-height:1.25}
+.epbox{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.epbox b{color:var(--gold);min-width:64px;text-align:center}
+.next{font-size:13.5px;background:var(--violet-soft);border-radius:8px;padding:6px 9px;color:var(--text)}
+.next b{color:var(--violet-2)}
+.result{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--card2)}
+.result:hover{border-color:var(--gold)}
+.result img{width:38px;height:54px;object-fit:cover;border-radius:5px}
+
+/* ---------- Balken (Kosten) ---------- */
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--gold))}
+
+/* ---------- Dialog ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px 30px;overflow-y:auto}
+.dlg{background:var(--card);border:1px solid var(--line-gold);border-radius:14px;width:min(820px,100%);padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dlg.small{width:min(480px,100%)}
+.dlg h2{margin:0 0 14px;color:var(--head);font-size:19px;display:flex;align-items:center;gap:10px}
+.dlg .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;align-items:center}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 4px;margin:0 0 14px}
+legend{color:var(--gold);font-weight:700;font-size:13px;padding:0 6px}
+.pwrow{display:flex;gap:6px}
+.pwrow input{flex:1}
+.hint{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--muted);margin:8px 0}
+.hint.vi{border-left-color:var(--violet)}
+.hint.bad{border-left-color:var(--bad);color:var(--text)}
+
+/* ---------- Startbildschirme ---------- */
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(155,77,255,.18),transparent 70%),var(--bg)}
+body.desktop .screen{min-height:calc(100vh - 40px)}
+.screen .box{width:min(520px,100%);background:var(--card);border:1px solid var(--line-gold);border-radius:16px;padding:30px;box-shadow:var(--glow);text-align:center}
+.screen .box h1{color:var(--gold);margin:12px 0 4px;font-size:26px}
+.screen .box .field{text-align:left}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--card2);border:1px solid var(--gold);color:var(--text);border-radius:10px;padding:10px 18px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:640px}
+.toast.err{border-color:var(--bad)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;background:var(--card2);font:inherit;color:var(--text);font-size:13px;width:150px;text-align:left}
+.swatch.on{border-color:var(--gold)}
+.swatch .c{display:flex;height:26px;border-radius:7px;overflow:hidden;margin-bottom:6px}
+.swatch .c i{flex:1}
+
+/* ---------- Deutlichere Rahmen (wie ABEM Vault: 1,5 px, Gold an Boxen, Goldrahmen ums Fenster) ---------- */
+:root,[data-theme="gold_violett"]{--frame:#4a4a5c;--frame-gold:#9a7a26}
+[data-theme="gold_grau"]{--frame:#55555e;--frame-gold:#9a7a26}
+[data-theme="fear_greed"]{--frame:#523a60;--frame-gold:#9a7436}
+[data-theme="klassisch"]{--frame:#b9c4dc;--frame-gold:#8fa6d8}
+.card,.tablewrap,.scard,.dlg,.screen .box,fieldset{border:1.5px solid var(--frame-gold)}
+.hero{border:1.5px solid var(--gold)}
+.navbtn,.tile,.li,.stat,.chip,.ibtn,.seg,.swatch,.result,input,select,textarea{border:1.5px solid var(--frame)}
+.navbtn:hover,.tile:hover,.chip:hover,.result:hover,.swatch:hover{border-color:var(--gold)}
+.navbtn.on,.chip.on,.swatch.on{border-color:var(--gold)}
+.navbtn.add{border:1.5px dashed var(--frame)}
+.ibtn.open{border-color:var(--violet)}
+.btn{border-width:1.5px}
+.btn.ghost{border-color:var(--gold)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.li{border-color:var(--frame)}
+.hint{border:1.5px solid var(--frame);border-left:4px solid var(--gold)}
+.hint.vi{border-left-color:var(--violet)}.hint.bad{border-left-color:var(--bad)}
+th{border-bottom:1.5px solid var(--frame-gold)}
+td{border-bottom:1px solid var(--frame)}
+aside{border-right:1.5px solid var(--frame-gold)}
+#titlebar{border-bottom:1.5px solid var(--frame-gold)}
+.side-foot{border-top:1.5px solid var(--frame)}
+.pill.mu{border:1px solid var(--frame)}
+/* Goldrahmen um das ganze Programmfenster (nur im Windows-Programm) */
+#winframe{position:fixed;inset:0;border:1.5px solid var(--gold);pointer-events:none;z-index:90}
+.brand img{width:48px;height:48px}
+</style>
+</head>
+<body>
+<div id="winframe" class="hidden"></div>
+<div id="titlebar" class="hidden">
+  <img src="/logo.svg" alt="" width="28" height="28">
+  <span class="tb-title">A3 · All Accounts</span>
+  <div class="spacer"></div>
+  <button class="tbtn wide hidden" id="tbLock" title="A3 sperren">🔒 Sperren</button>
+  <button class="tbtn" id="tbMin" title="Minimieren"><i></i></button>
+  <button class="tbtn" id="tbMax" title="Maximieren / vorherige Größe"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button>
+  <button class="tbtn close" id="tbClose" title="Schließen (A3 läuft unten rechts weiter, damit Erinnerungen kommen)">✕</button>
+</div>
+<div class="rz l hidden" data-rz="left"></div><div class="rz r hidden" data-rz="right"></div><div class="rz b hidden" data-rz="bottom"></div>
+<div class="rz t hidden" data-rz="top"></div><div class="rz br hidden" data-rz="bottomright"></div><div class="rz bl hidden" data-rz="bottomleft"></div>
+
+<!-- Erster Start -->
+<div class="screen hidden" id="scrSetup">
+  <div class="box">
+    <img src="/logo.svg" width="160" height="160" alt="">
+    <h1>Willkommen bei A3</h1>
+    <p class="muted">Alle deine Accounts, Abos, E-Mails und Lieblingsseiten an einem Ort.<br>Zuerst legst du dein <b>Master-Passwort</b> fest. Damit werden deine Passwörter verschlüsselt.</p>
+    <div class="field"><label class="f">Dein Name (für das Profil)</label><input id="suName" placeholder="z. B. Heidi" maxlength="40"></div>
+    <div class="field"><label class="f">Master-Passwort (mindestens 8 Zeichen)</label><input id="suPw" type="password" autocomplete="new-password"></div>
+    <div class="field"><label class="f">Master-Passwort wiederholen</label><input id="suPw2" type="password" autocomplete="new-password"></div>
+    <div class="hint bad" style="text-align:left">⚠️ <b>Wichtig:</b> Das Master-Passwort kann niemand wiederherstellen – auch nicht wir. Schreib es dir auf oder speichere es in KeePass.</div>
+    <label class="check" style="justify-content:center"><input type="checkbox" id="suOk">Ich habe mir das Master-Passwort sicher notiert.</label>
+    <div style="margin-top:14px"><button class="btn" id="suGo">Profil anlegen ▶</button></div>
+  </div>
+</div>
+
+<!-- Gesperrt -->
+<div class="screen hidden" id="scrLock">
+  <div class="box">
+    <img src="/logo.svg" width="160" height="160" alt="">
+    <h1>A3 ist gesperrt</h1>
+    <p class="muted" id="lkInfo">Gib dein Master-Passwort ein.</p>
+    <div class="field" id="lkProfWrap"><label class="f">Profil</label><select id="lkProfile"></select></div>
+    <div class="field"><label class="f">Master-Passwort</label><input id="lkPw" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="lkGo">Entsperren 🔓</button>
+    <p class="tiny muted" style="margin-top:16px">Erinnerungen laufen auch im gesperrten Zustand weiter.</p>
+  </div>
+</div>
+
+<div class="shell hidden" id="app">
+  <aside>
+    <div class="brand"><img src="/logo.svg" width="38" height="38" alt=""><div><b>A3</b><small>All Accounts App</small></div></div>
+    <input class="side-search" id="search" placeholder="🔎 Suchen …" autocomplete="off">
+    <div id="nav"></div>
+    <div class="side-foot">
+      <div>👤 <b id="profName" style="color:var(--text)"></b> <span id="profGuest" class="pill vi hidden">Gast</span></div>
+      <button class="btn ghost sm" id="lockBtn">🔒 Sperren</button>
+      <span class="tiny" id="verInfo"></span>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div class="modal hidden" id="modal"><div class="dlg" id="dlg"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const TOKEN = "__A3_TOKEN__";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DESKTOP = new URLSearchParams(location.search).has("desktop");
+
+/* ================================================================ Vorschläge je Kategorie */
+const PRESETS = {
+  social: [["Facebook","facebook.com"],["Instagram","instagram.com"],["X (Twitter)","x.com"],["TikTok","tiktok.com"],["YouTube","youtube.com"],["Reddit","reddit.com"],["LinkedIn","linkedin.com"],["Discord","discord.com"],["Telegram","web.telegram.org"],["WhatsApp","web.whatsapp.com"],["Snapchat","snapchat.com"],["Pinterest","pinterest.com"],["Twitch","twitch.tv"],["Threads","threads.net"],["Mastodon","joinmastodon.org"],["Xing","xing.com"],["Tumblr","tumblr.com"]],
+  email: [["Gmail","mail.google.com"],["Outlook / Hotmail","outlook.live.com"],["GMX","gmx.net"],["WEB.DE","web.de"],["T-Online","email.t-online.de"],["Yahoo Mail","mail.yahoo.com"],["iCloud Mail","icloud.com/mail"],["Proton Mail","proton.me"],["freenet Mail","freenet.de"],["mail.de","mail.de"],["Posteo","posteo.de"]],
+  newsletter: [["heise online","heise.de"],["Golem","golem.de"],["CHIP","chip.de"],["t3n","t3n.de"],["mydealz","mydealz.de"],["SPIEGEL","spiegel.de"],["Amazon Newsletter","amazon.de"],["Steam Newsletter","store.steampowered.com"]],
+  abos: [["Netflix","netflix.com"],["Amazon Prime","amazon.de/prime"],["Disney+","disneyplus.com"],["Spotify","spotify.com"],["iCloud+ (Apple)","icloud.com"],["YouTube Premium","youtube.com/premium"],["Crunchyroll","crunchyroll.com"],["DAZN","dazn.com"],["WOW","wowtv.de"],["Sky","sky.de"],["Apple TV+","tv.apple.com"],["Paramount+","paramountplus.com"],["ChatGPT","chatgpt.com"],["Claude","claude.ai"],["Microsoft 365","microsoft365.com"],["Google One","one.google.com"],["TradingView","tradingview.com"],["Handyvertrag",""],["Internet / DSL",""],["Strom",""],["Versicherung",""],["Fitnessstudio",""]],
+  web: [["Amazon","amazon.de"],["eBay","ebay.de"],["Kleinanzeigen","kleinanzeigen.de"],["PayPal","paypal.com"],["Google","google.com"],["Wikipedia","de.wikipedia.org"],["GitHub","github.com"],["next-episode.net","next-episode.net"],["idealo","idealo.de"],["CHECK24","check24.de"],["wetter.com","wetter.com"]],
+  trading: [["TradingView","tradingview.com"],["Bybit","bybit.com"],["Binance","binance.com"],["Coinbase","coinbase.com"],["Kraken","kraken.com"],["Bitpanda","bitpanda.com"],["Trade Republic","traderepublic.com"],["Scalable Capital","scalable.capital"],["MetaTrader 5","metatrader5.com"],["CoinMarketCap","coinmarketcap.com"],["CoinGecko","coingecko.com"],["Myfxbook","myfxbook.com"],["Forex Factory","forexfactory.com"]],
+  anime: [["Crunchyroll","crunchyroll.com"],["AniWorld","aniworld.to"],["AniList","anilist.co"],["MyAnimeList","myanimelist.net"],["ADN","animationdigitalnetwork.com"]],
+  kino: [["Netflix","netflix.com"],["Prime Video","primevideo.com"],["Disney+","disneyplus.com"],["JustWatch","justwatch.com"],["next-episode.net","next-episode.net"],["TVmaze","tvmaze.com"],["IMDb","imdb.com"],["Moviepilot","moviepilot.de"],["kino.de","kino.de"],["Joyn","joyn.de"],["RTL+","plus.rtl.de"],["ARD Mediathek","ardmediathek.de"],["ZDF Mediathek","zdf.de"],["Pluto TV","pluto.tv"]],
+  games: [["Steam","store.steampowered.com"],["Epic Games","epicgames.com"],["GOG","gog.com"],["Battle.net","battle.net"],["EA app","ea.com"],["Ubisoft Connect","ubisoft.com"],["PlayStation","playstation.com"],["Xbox","xbox.com"],["Nintendo","nintendo.com"],["Riot Games","riotgames.com"],["Rockstar Games","rockstargames.com"],["itch.io","itch.io"]],
+  downloads: [["GitHub","github.com"],["SourceForge","sourceforge.net"],["CHIP Downloads","chip.de/downloads"],["heise Download","heise.de/download"],["FileHippo","filehippo.com"],["MEGA","mega.nz"],["Internet Archive","archive.org"],["MediaFire","mediafire.com"]],
+  hobby: [["Chefkoch","chefkoch.de"],["komoot","komoot.com"],["Strava","strava.com"],["Pinterest","pinterest.com"]],
+};
+const DOMAIN_CAT = {};
+for (const [cat, list] of Object.entries(PRESETS)) for (const [, u] of list) if (u) { const d = u.split("/")[0]; if (!DOMAIN_CAT[d]) DOMAIN_CAT[d] = cat; }
+const KEYWORD_CAT = [[/mail|gmx|web\.de|outlook|hotmail|posteo/i,"email"],[/face|insta|twitter|x\.com|tiktok|reddit|discord|snap|linkedin/i,"social"],[/trade|trading|bybit|binance|coin|krypto|crypto|broker|forex|mt[45]/i,"trading"],[/anime|crunchy|aniworld/i,"anime"],[/netflix|prime|disney|spotify|abo|vertrag|dazn|sky/i,"abos"],[/steam|epic|game|gog|battle|ubisoft|playstation|xbox|nintendo/i,"games"],[/download|warez|torrent|mega\.nz|upload/i,"downloads"],[/kino|film|movie|serie/i,"kino"]];
+const INTERVALS = ["monatlich","vierteljährlich","halbjährlich","jährlich","wöchentlich","einmalig"];
+const PER = {"monatlich":"Monat","vierteljährlich":"Quartal","halbjährlich":"Halbjahr","jährlich":"Jahr","wöchentlich":"Woche","einmalig":"einmalig"};
+const THEMES = [["gold_violett","Gold & Violett",["#09090c","#9b4dff","#e3b23c"]],["fear_greed","Fear & Greed",["#0c0610","#d65ac9","#f6b860"]],["gold_grau","Gold & Grau",["#18181b","#34343b","#e0a526"]],["klassisch","Klassisch hell",["#f5f6f8","#ffffff","#2457d6"]]];
+
+/* ================================================================ Zustand */
+let D = null;            // Daten vom Server
+let S = null;            // Status (Profil, gesperrt …)
+let view = {page: "home", filter: "alle", sort: "name", q: "", search: ""};
+
+/* ================================================================ Hilfen */
+async function api(path, body = {}, opt = {}) {
+  const headers = {"Content-Type": "application/json", "X-A3-Token": TOKEN};
+  if (opt.poll) headers["X-A3-Poll"] = "1";
+  let r;
+  try { r = await fetch(path, {method: "POST", headers, body: JSON.stringify(body)}); }
+  catch (e) { throw new Error("A3 läuft nicht mehr. Bitte neu starten."); }
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (r.status === 423) { showLock(); throw Object.assign(new Error("Gesperrt"), {locked: true}); }
+  if (!r.ok) throw Object.assign(new Error(j.error || ("Fehler " + r.status)), j);
+  return j;
+}
+function toast(msg, err = false, ms = 3800) {
+  const t = document.createElement("div");
+  t.className = "toast" + (err ? " err" : "");
+  t.textContent = msg;
+  $("#toast").appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+function fail(e) { if (!e.locked) toast(e.message || String(e), true, 6000); }
+const euro = n => (Number(n) || 0).toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
+const domainOf = u => { try { return new URL(u.includes("://") ? u : "https://" + u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+function deDate(iso) { if (!iso) return ""; const [y, m, d] = iso.slice(0, 10).split("-"); return `${d}.${m}.${y}`; }
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+function daysUntil(iso) { const t = new Date(); t.setHours(0,0,0,0); const d = new Date(iso.slice(0,10) + "T00:00:00"); return Math.round((d - t) / 864e5); }
+function relDays(n) { return n === 0 ? "heute" : n === 1 ? "morgen" : n < 0 ? `vor ${-n} Tagen` : n % 7 === 0 && n >= 14 ? `in ${n/7} Wochen` : `in ${n} Tagen`; }
+function duePill(iso, label = "") {
+  if (!iso) return "";
+  const n = daysUntil(iso);
+  const cls = n < 0 ? "mu" : n <= 7 ? "bad" : n <= 30 ? "warn" : "ok";
+  return `<span class="pill ${cls}" title="${esc(label)} ${deDate(iso)}">${esc(label ? label + " " : "")}${n < 0 ? "abgelaufen" : relDays(n)}</span>`;
+}
+function airText(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const t = new Date(); t.setHours(0,0,0,0);
+  const dd = new Date(d); dd.setHours(0,0,0,0);
+  const n = Math.round((dd - t) / 864e5);
+  const time = d.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+  const day = n === 0 ? "Heute" : n === 1 ? "Morgen" : `${WD[d.getDay()]} ${d.toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit"})}`;
+  return `${day}, ${time} Uhr` + (n > 1 ? ` <span class="muted">(${relDays(n)})</span>` : "");
+}
+function colorFor(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 55% 42%)`; }
+function avatar(name) { return `<span class="avatar" style="background:${colorFor(name || "?")}">${esc((name || "?").trim().slice(0, 2).toUpperCase())}</span>`; }
+function catById(id) { return (D?.categories || []).find(c => c.id === id); }
+function readFile(file, asText = false) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(asText ? r.result : r.result.split(",")[1]);
+    r.onerror = () => no(new Error("Datei konnte nicht gelesen werden."));
+    asText ? r.readAsText(file) : r.readAsDataURL(file);
+  });
+}
+async function copyText(t, what = "Passwort") {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast(`${what} kopiert` + (what === "Passwort" ? " – wird in 30 Sekunden aus der Zwischenablage gelöscht." : "."));
+  if (what === "Passwort") setTimeout(() => navigator.clipboard.writeText("").catch(() => {}), 30000);
+}
+function genPassword(len = 20) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!$%&*+-=?@#";
+  const a = new Uint32Array(len); crypto.getRandomValues(a);
+  return [...a].map(x => chars[x % chars.length]).join("");
+}
+function guessCategory(title, url) {
+  const d = domainOf(url || "");
+  if (d) for (const [dom, cat] of Object.entries(DOMAIN_CAT)) if (d === dom || d.endsWith("." + dom)) return cat;
+  for (const [re, cat] of KEYWORD_CAT) if (re.test((title || "") + " " + (url || ""))) return cat;
+  return "web";
+}
+function validCat(c) { return catById(c) ? c : (D.categories[0]?.id || "web"); }
+
+/* ================================================================ Dialoge */
+function openModal(html, cls = "") {
+  $("#dlg").className = "dlg " + cls;
+  $("#dlg").innerHTML = html;
+  $("#modal").classList.remove("hidden");
+  const f = $("#dlg input:not([type=checkbox]):not([type=file]), #dlg select, #dlg textarea");
+  if (f) setTimeout(() => f.focus(), 30);
+}
+function closeModal() { $("#modal").classList.add("hidden"); $("#dlg").innerHTML = ""; }
+$("#modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").classList.contains("hidden")) closeModal(); });
+function ask(msg, okText = "Ja", danger = false) {
+  return new Promise(res => {
+    openModal(`<h2>Bitte bestätigen</h2><p>${msg}</p><div class="foot"><button class="btn ghost" id="aNo">Abbrechen</button><button class="btn ${danger ? "danger" : ""}" id="aYes">${esc(okText)}</button></div>`, "small");
+    $("#aNo").onclick = () => { closeModal(); res(false); };
+    $("#aYes").onclick = () => { closeModal(); res(true); };
+  });
+}
+function prompt2(title, label, type = "password", info = "") {
+  return new Promise(res => {
+    openModal(`<h2>${esc(title)}</h2>${info ? `<p class="muted small">${info}</p>` : ""}<div class="field"><label class="f">${esc(label)}</label><input id="pIn" type="${type}"></div>
+      <div class="foot"><button class="btn ghost" id="pNo">Abbrechen</button><button class="btn" id="pYes">OK</button></div>`, "small");
+    const go = () => { const v = $("#pIn").value; closeModal(); res(v); };
+    $("#pIn").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    $("#pNo").onclick = () => { closeModal(); res(null); };
+    $("#pYes").onclick = go;
+  });
+}
+
+/* ================================================================ Start / Sperren */
+function applyTheme(t) { document.documentElement.dataset.theme = t || "gold_violett"; }
+function showOnly(id) {
+  for (const x of ["scrSetup", "scrLock", "app"]) $("#" + x).classList.toggle("hidden", x !== id);
+  $("#tbLock").classList.toggle("hidden", id !== "app");
+}
+function showLock() {
+  D = null;
+  closeModal();
+  showOnly("scrLock");
+  const profs = S?.profiles || [];
+  $("#lkProfile").innerHTML = profs.map(p => `<option value="${esc(p.id)}" ${S.profile && p.id === S.profile.id ? "selected" : ""}>${esc(p.name)}${p.guest ? " (Gast)" : ""}</option>`).join("");
+  $("#lkProfWrap").classList.toggle("hidden", profs.length < 2);
+  $("#lkPw").value = "";
+  setTimeout(() => $("#lkPw").focus(), 50);
+}
+async function boot() {
+  try { S = await api("/api/state"); } catch (e) { return fail(e); }
+  applyTheme(S.theme);
+  $("#verInfo").textContent = `Version ${S.version} · ${S.version_date}`;
+  if (!S.has_profiles) { showOnly("scrSetup"); setTimeout(() => $("#suName").focus(), 50); return; }
+  if (!S.unlocked) return showLock();
+  await load();
+  showOnly("app");
+  if (!S.setup_done) startWizard();
+}
+async function load() {
+  D = await api("/api/data");
+  S = D.state;
+  applyTheme(D.settings.theme);
+  $("#profName").textContent = S.profile?.name || "";
+  $("#profGuest").classList.toggle("hidden", !S.profile?.guest);
+  render();
+}
+$("#suGo").onclick = async () => {
+  const pw = $("#suPw").value, pw2 = $("#suPw2").value;
+  if (pw.length < 8) return toast("Das Master-Passwort muss mindestens 8 Zeichen haben.", true);
+  if (pw !== pw2) return toast("Die beiden Passwörter sind nicht gleich.", true);
+  if (!$("#suOk").checked) return toast("Bitte bestätige, dass du dir das Master-Passwort notiert hast.", true);
+  $("#suGo").disabled = true;
+  try { S = await api("/api/setup", {name: $("#suName").value.trim() || "Mein Profil", password: pw}); await boot(); }
+  catch (e) { fail(e); }
+  $("#suGo").disabled = false;
+};
+async function unlock() {
+  const pid = $("#lkProfile").value;
+  try {
+    if (S.profile && pid && pid !== S.profile.id) S = await api("/api/profile/switch", {id: pid});
+    $("#lkGo").disabled = true;
+    S = await api("/api/unlock", {password: $("#lkPw").value});
+    await boot();
+  } catch (e) { fail(e); $("#lkPw").select(); }
+  $("#lkGo").disabled = false;
+}
+$("#lkGo").onclick = unlock;
+$("#lkPw").addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+$("#lkProfile").onchange = async () => { try { S = await api("/api/profile/switch", {id: $("#lkProfile").value}); applyTheme(S.theme); } catch (e) { fail(e); } };
+async function lockNow() { try { S = await api("/api/lock"); } catch (e) {} showLock(); }
+$("#lockBtn").onclick = lockNow;
+$("#tbLock").onclick = lockNow;
+
+/* ================================================================ Seitenleiste */
+function renderNav() {
+  const p = view.page;
+  const unread = D.notifications.filter(n => !n.read).length;
+  const nb = (page, ic, label, cnt = "", cls = "") => `<button class="navbtn ${p === page ? "on" : ""}" data-page="${esc(page)}"><span class="ic">${ic}</span>${esc(label)}${cnt !== "" ? `<span class="cnt ${cls}">${cnt}</span>` : ""}</button>`;
+  let h = nb("home", "🏠", "Übersicht");
+  h += `<div class="navlabel">Kategorien</div>`;
+  for (const c of D.categories) h += nb("cat:" + c.id, esc(c.icon || "📁"), c.name, c.count || "");
+  h += `<button class="navbtn add" id="addCat"><span class="ic">＋</span>Kategorie</button>`;
+  h += `<div class="navlabel">Mehr</div>`;
+  h += nb("series", "📺", "Serien & Folgen", D.series.filter(s => s.status !== "fertig").length || "");
+  h += nb("costs", "💶", "Kosten");
+  h += nb("notes", "🔔", "Mitteilungen", unread || "", unread ? "vi" : "");
+  h += nb("settings", "⚙️", "Einstellungen");
+  $("#nav").innerHTML = h;
+  $$("#nav [data-page]").forEach(b => b.onclick = () => go(b.dataset.page));
+  $("#addCat").onclick = () => editCategory();
+}
+function go(page) { view.page = page; view.q = ""; view.filter = "alle"; if (page !== "search") { view.search = ""; $("#search").value = ""; } render(); $("main").scrollTop = 0; window.scrollTo(0, 0); }
+$("#search").addEventListener("input", e => {
+  view.search = e.target.value.trim();
+  if (view.search) { view.page = "search"; render(); }
+  else if (view.page === "search") go("home");
+});
+
+function render() {
+  if (!D) return;
+  renderNav();
+  const p = view.page;
+  const m = $("#main");
+  if (p === "home") m.innerHTML = pageHome();
+  else if (p.startsWith("cat:")) { if (!catById(p.slice(4))) { view.page = "home"; return render(); } m.innerHTML = pageCategory(p.slice(4)); }
+  else if (p === "series") m.innerHTML = pageSeries();
+  else if (p === "costs") m.innerHTML = pageCosts();
+  else if (p === "notes") m.innerHTML = pageNotes();
+  else if (p === "settings") m.innerHTML = pageSettings();
+  else if (p === "search") m.innerHTML = pageSearch();
+  bind(m);
+}
+
+/* ================================================================ Übersicht */
+function pageHome() {
+  const E = D.entries;
+  const paid = E.filter(e => e.paid);
+  const monthly = paid.reduce((a, e) => a + (e.monthly || 0), 0);
+  const favs = E.filter(e => e.favorite && e.url);
+  const up = D.upcoming.filter(u => u.kind !== "series").slice(0, 10);
+  const eps = D.upcoming.filter(u => u.kind === "series").slice(0, 6);
+  const name = S.profile?.name || "";
+  const hour = new Date().getHours();
+  const greet = hour < 11 ? "Guten Morgen" : hour < 18 ? "Hallo" : "Guten Abend";
+  let h = `<div class="hero"><h1 class="page" style="margin:0">${greet}${name ? ", " + esc(name) : ""} 👋</h1>
+    <div class="muted">Hier siehst du auf einen Blick, wo du überall angemeldet bist und was demnächst ansteht.</div>
+    <div class="stats">
+      <div class="stat"><b>${E.length}</b><span>Einträge gesamt</span></div>
+      <div class="stat"><b>${E.filter(e => e.account).length}</b><span>Accounts</span></div>
+      <div class="stat"><b>${paid.length}</b><span>Bezahl-Abos & Verträge</span></div>
+      <div class="stat"><b>${euro(monthly)}</b><span>Kosten pro Monat</span></div>
+      <div class="stat"><b>${D.series.filter(s => s.status !== "fertig").length}</b><span>Serien im Blick</span></div>
+    </div></div>`;
+  h += `<div class="grid2"><div class="card"><h2>📅 Demnächst</h2>`;
+  h += up.length ? `<div class="list">${up.map(u => `<div class="li"><span class="when">${u.days === 0 ? "Heute" : u.days === 1 ? "Morgen" : deDate(u.date)}</span>
+      <span class="t"><b>${esc(u.title)}</b> <span class="muted small">· ${esc(u.label)}${u.amount ? " · " + euro(u.amount) : ""}</span></span>
+      ${u.kind === "billing" ? `<span class="pill go">${relDays(u.days)}</span>` : duePill(u.date)}
+      <button class="ibtn" data-edit="${u.entry_id}" title="Bearbeiten">✎</button></div>`).join("")}</div>`
+    : `<p class="muted small">Keine Termine in den nächsten 60 Tagen. Trag bei Abos ein „Läuft bis“- oder „Kündigen bis“-Datum ein, dann erscheinen sie hier.</p>`;
+  h += `</div><div class="card"><h2>📺 Nächste Folgen</h2>`;
+  h += eps.length ? `<div class="list">${eps.map(u => `<div class="li"><span class="when">${u.days === 0 ? "Heute" : u.days === 1 ? "Morgen" : deDate(u.date)} ${u.time || ""}</span><span class="t"><b>${esc(u.title)}</b> <span class="muted small">· ${esc(u.label)}</span></span></div>`).join("")}</div>`
+    : `<p class="muted small">Noch keine Serien mit Termin. Unter „Serien & Folgen“ kannst du welche hinzufügen.</p>`;
+  h += `<div style="margin-top:10px"><button class="btn ghost sm" data-go="series">Zu den Serien ▶</button></div></div></div>`;
+  h += `<div class="card"><h2>⭐ Schnellstart – oft besucht</h2>`;
+  h += favs.length ? `<div class="tiles">${favs.map(e => `<button class="tile" data-open="${e.id}" title="${esc(e.url)}">${avatar(e.name)}<span>${esc(e.name)}</span><span class="n">↗</span></button>`).join("")}</div>`
+    : `<p class="muted small">Markiere Einträge mit dem Stern ☆, dann erscheinen sie hier zum schnellen Öffnen.</p>`;
+  h += `</div><div class="card"><h2>🗂️ Kategorien</h2><div class="tiles">${D.categories.map(c => `<button class="tile" data-go="cat:${esc(c.id)}"><span style="font-size:20px">${esc(c.icon)}</span><span>${esc(c.name)}</span><span class="n">${c.count}</span></button>`).join("")}</div></div>`;
+  return h;
+}
+
+/* ================================================================ Kategorie-Seite (Tabelle) */
+function entryRows(list, showCat = false) {
+  if (!list.length) return "";
+  return `<div class="tablewrap"><table><thead><tr><th></th><th>Name</th>${showCat ? "<th>Kategorie</th>" : ""}<th>Login / E-Mail</th><th>Passwort</th><th>Kosten</th><th>Termin</th><th style="text-align:right">Aktionen</th></tr></thead><tbody>
+  ${list.map(e => {
+    const login = [e.login, e.email && e.email !== e.login ? e.email : ""].filter(Boolean);
+    const due = [e.cancel_by && daysUntil(e.cancel_by) >= 0 ? ["Kündigen", e.cancel_by] : null, e.end_date ? ["Ende", e.end_date] : null].filter(Boolean).sort((a, b) => a[1].localeCompare(b[1]))[0];
+    const tags = [e.account ? "" : `<span class="pill mu">kein Account</span>`, e.remind ? `<span class="pill vi" title="Erinnerung eingeschaltet">🔔</span>` : "", e.attachments.length ? `<span class="pill mu" title="Anhänge">📎 ${e.attachments.length}</span>` : ""].join(" ");
+    return `<tr>
+      <td style="width:34px"><button class="star ${e.favorite ? "on" : ""}" data-fav="${e.id}" title="Oft besucht (Schnellstart)">${e.favorite ? "★" : "☆"}</button></td>
+      <td class="name" data-edit="${e.id}"><div class="flex" style="gap:9px;flex-wrap:nowrap">${avatar(e.name)}<div>${esc(e.name)} ${tags}<span class="dom">${esc(domainOf(e.url))}</span></div></div></td>
+      ${showCat ? `<td class="small">${esc(catById(e.category)?.icon || "")} ${esc(catById(e.category)?.name || "")}</td>` : ""}
+      <td class="small">${login.map(l => `<div class="flex" style="gap:5px;flex-wrap:nowrap"><span>${esc(l)}</span><button class="ibtn" data-copy="${esc(l)}" title="Kopieren">📋</button></div>`).join("") || '<span class="muted">—</span>'}</td>
+      <td>${e.has_password || e.keepass_uuid ? `<span class="pw" id="pw${e.id}">••••••••</span> <button class="ibtn" data-show="${e.id}" title="Anzeigen">👁</button><button class="ibtn" data-cpw="${e.id}" title="Kopieren">📋</button>${e.keepass_uuid && !e.has_password ? ' <span class="pill mu" title="Passwort kommt aus KeePass">KeePass</span>' : ""}` : '<span class="muted">—</span>'}</td>
+      <td class="small">${e.paid ? `<b>${euro(e.amount)}</b><span class="muted"> / ${esc(PER[e.interval] || e.interval)}</span>` : '<span class="muted">kostenlos</span>'}</td>
+      <td>${due ? duePill(due[1], due[0]) : e.next_billing ? `<span class="pill go" title="Nächste Abbuchung">💶 ${deDate(e.next_billing)}</span>` : '<span class="muted">—</span>'}</td>
+      <td style="text-align:right;white-space:nowrap">${e.url ? `<button class="ibtn open" data-open="${e.id}" title="${esc(e.url)}">Öffnen ↗</button> ` : ""}<button class="ibtn" data-edit="${e.id}" title="Bearbeiten">✎</button> <button class="ibtn" data-del="${e.id}" title="Löschen">🗑</button></td>
+    </tr>`; }).join("")}</tbody></table></div>`;
+}
+function filterSort(list) {
+  const q = view.q.toLowerCase();
+  if (q) list = list.filter(e => [e.name, e.url, e.login, e.email, e.notes, e.tags].join(" ").toLowerCase().includes(q));
+  const f = view.filter;
+  if (f === "account") list = list.filter(e => e.account);
+  if (f === "fav") list = list.filter(e => e.favorite);
+  if (f === "paid") list = list.filter(e => e.paid);
+  if (f === "free") list = list.filter(e => !e.paid);
+  if (f === "remind") list = list.filter(e => e.remind);
+  const s = view.sort;
+  const by = {
+    name: (a, b) => (b.favorite - a.favorite) || a.name.localeCompare(b.name, "de"),
+    recent: (a, b) => (b.last_opened || "").localeCompare(a.last_opened || ""),
+    visits: (a, b) => b.visits - a.visits,
+    cost: (a, b) => (b.monthly || 0) - (a.monthly || 0),
+    due: (a, b) => (a.end_date || a.cancel_by || "9999").localeCompare(b.end_date || b.cancel_by || "9999"),
+    created: (a, b) => (b.created || "").localeCompare(a.created || ""),
+  }[s];
+  return [...list].sort(by);
+}
+function pageCategory(cid) {
+  const c = catById(cid);
+  const all = D.entries.filter(e => e.category === cid);
+  const list = filterSort(all);
+  const presets = (PRESETS[cid] || []).filter(([n]) => !all.some(e => e.name.toLowerCase() === n.toLowerCase()));
+  const fchip = (k, l) => `<button class="chip ${view.filter === k ? "on" : ""}" data-filter="${k}">${l}</button>`;
+  let h = `<div class="flex" style="margin-bottom:4px"><h1 class="page">${esc(c.icon)} ${esc(c.name)}</h1><span class="pill go">${all.length}</span><div class="spacer"></div>
+    <button class="btn ghost sm" data-catedit="${esc(cid)}">✎ Kategorie</button><button class="btn" data-new="${esc(cid)}">＋ Neuer Eintrag</button></div>
+    <p class="sub">Alles, was du unter „${esc(c.name)}“ hast. Klick auf einen Namen zum Bearbeiten, auf „Öffnen“ für die Webseite.</p>`;
+  if (all.length) {
+    h += `<div class="flex" style="margin-bottom:12px"><input id="catQ" placeholder="In ${esc(c.name)} suchen …" value="${esc(view.q)}" style="max-width:260px">
+      <div class="chips">${fchip("alle", "Alle")}${fchip("account", "Mit Account")}${fchip("fav", "★ Oft besucht")}${fchip("paid", "Kostenpflichtig")}${fchip("free", "Kostenlos")}${fchip("remind", "🔔 Erinnerung")}</div>
+      <div class="spacer"></div><select id="catSort" style="width:auto">${[["name","Name"],["recent","Zuletzt geöffnet"],["visits","Am häufigsten geöffnet"],["cost","Kosten"],["due","Ablaufdatum"],["created","Neueste zuerst"]].map(([k, l]) => `<option value="${k}" ${view.sort === k ? "selected" : ""}>Sortieren: ${l}</option>`).join("")}</select></div>`;
+    h += list.length ? entryRows(list) : `<div class="card empty">Nichts gefunden für diesen Filter.</div>`;
+  } else {
+    h += `<div class="card empty"><div class="big">${esc(c.icon)}</div><p>Noch keine Einträge in „${esc(c.name)}“.</p></div>`;
+  }
+  if (presets.length) h += `<div class="card" style="margin-top:16px"><h2>Schnell hinzufügen</h2><p class="muted small" style="margin-top:-4px">Klick auf einen Namen. Du kannst danach Login, Passwort und Kosten eintragen.</p>
+    <div class="chips">${presets.map(([n, u]) => `<button class="chip" data-preset="${esc(n)}|${esc(u)}">＋ ${esc(n)}</button>`).join("")}</div></div>`;
+  return h;
+}
+function pageSearch() {
+  const q = view.search.toLowerCase();
+  const list = D.entries.filter(e => [e.name, e.url, e.login, e.email, e.notes, e.tags, catById(e.category)?.name].join(" ").toLowerCase().includes(q));
+  const ser = D.series.filter(s => [s.title, s.note].join(" ").toLowerCase().includes(q));
+  let h = `<h1 class="page">🔎 Suche: „${esc(view.search)}“</h1><p class="sub">${list.length} Einträge${ser.length ? `, ${ser.length} Serien` : ""} gefunden.</p>`;
+  h += list.length ? entryRows(list.sort((a, b) => a.name.localeCompare(b.name, "de")), true) : `<div class="card empty">Kein Eintrag gefunden.</div>`;
+  if (ser.length) h += `<h2 style="color:var(--head);margin-top:22px">📺 Serien</h2><div class="scards">${ser.map(seriesCard).join("")}</div>`;
+  return h;
+}
+
+/* ================================================================ Eintrag bearbeiten */
+function entryDialog(e = {}, cid = "") {
+  const isNew = !e.id;
+  e = Object.assign({category: cid || (view.page.startsWith("cat:") ? view.page.slice(4) : "web"), account: 1, favorite: 0, paid: 0, interval: "monatlich", remind: 0, remind_days: 28, remind_every: 7, attachments: []}, e);
+  const cat = e.category;
+  const presets = isNew ? (PRESETS[cat] || []) : [];
+  const v = k => esc(e[k] ?? "");
+  openModal(`<h2>${isNew ? "＋ Neuer Eintrag" : "✎ " + esc(e.name)}</h2>
+    ${presets.length ? `<div class="field"><label class="f">Vorschläge (klicken zum Ausfüllen)</label><div class="chips" id="edPresets">${presets.map(([n, u]) => `<button class="chip" data-n="${esc(n)}" data-u="${esc(u)}">${esc(n)}</button>`).join("")}</div></div>` : ""}
+    <fieldset><legend>Grunddaten</legend>
+      <div class="row"><div class="field"><label class="f">Name *</label><input id="edName" value="${v("name")}" placeholder="z. B. Instagram"></div>
+      <div class="field"><label class="f">Kategorie</label><select id="edCat">${D.categories.map(c => `<option value="${esc(c.id)}" ${c.id === cat ? "selected" : ""}>${esc(c.icon)} ${esc(c.name)}</option>`).join("")}</select></div></div>
+      <div class="field"><label class="f">Webseite</label><input id="edUrl" value="${v("url")}" placeholder="z. B. instagram.com"></div>
+      <div class="flex"><label class="check"><input type="checkbox" id="edAcc" ${e.account ? "checked" : ""}>Ich habe hier einen Account</label>
+      <label class="check"><input type="checkbox" id="edFav" ${e.favorite ? "checked" : ""}>★ Oft besucht (Schnellstart)</label></div>
+    </fieldset>
+    <fieldset id="edLoginBox"><legend>Zugangsdaten</legend>
+      <div class="row"><div class="field"><label class="f">Benutzername / Login</label><input id="edLogin" value="${v("login")}" autocomplete="off"></div>
+      <div class="field"><label class="f">E-Mail-Adresse (mit der du angemeldet bist)</label><input id="edMail" value="${v("email")}" autocomplete="off"></div></div>
+      <div class="field"><label class="f">Passwort ${e.keepass_uuid ? '<span class="pill mu">mit KeePass verknüpft</span>' : ""}</label>
+        <div class="pwrow"><input id="edPw" type="password" autocomplete="new-password" placeholder="${e.has_password ? "•••••••• (gespeichert – leer lassen = unverändert)" : e.keepass_uuid ? "kommt aus KeePass – oder hier eigenes eintragen" : "Passwort (wird verschlüsselt gespeichert)"}">
+        <button class="ibtn" id="edPwShow" title="Anzeigen">👁</button><button class="ibtn" id="edPwGen" title="Sicheres Passwort erzeugen">🎲</button>
+        ${e.has_password ? `<button class="ibtn" id="edPwDel" title="Gespeichertes Passwort löschen">🗑</button>` : ""}</div></div>
+    </fieldset>
+    <fieldset><legend>Kosten & Vertrag</legend>
+      <label class="check"><input type="checkbox" id="edPaid" ${e.paid ? "checked" : ""}>Kostenpflichtig / Bezahl-Abo</label>
+      <div class="row" id="edPaidBox" style="margin-top:8px">
+        <div class="field"><label class="f">Betrag (€)</label><input id="edAmount" value="${e.amount ? String(e.amount).replace(".", ",") : ""}" placeholder="z. B. 0,99"></div>
+        <div class="field"><label class="f">Wie oft?</label><select id="edInterval">${INTERVALS.map(i => `<option ${i === e.interval ? "selected" : ""}>${i}</option>`).join("")}</select></div>
+        <div class="field"><label class="f">Abbuchung am (Tag im Monat)</label><input id="edDay" type="number" min="0" max="31" value="${e.billing_day || ""}" placeholder="z. B. 1"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label class="f">Angemeldet seit / Beginn</label><input id="edStart" type="date" value="${v("start_date")}"></div>
+        <div class="field"><label class="f">Läuft bis (Ablauf)</label><input id="edEnd" type="date" value="${v("end_date")}"></div>
+        <div class="field"><label class="f">Kündigen bis</label><input id="edCancel" type="date" value="${v("cancel_by")}"></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Erinnerung</legend>
+      <label class="check"><input type="checkbox" id="edRemind" ${e.remind ? "checked" : ""}>An Ablauf / Kündigungsfrist erinnern</label>
+      <div id="edRemindBox"><div class="row" style="margin-top:8px">
+        <div class="field"><label class="f">Erinnern ab … Tage vorher</label><input id="edRDays" type="number" min="1" max="365" value="${e.remind_days || 28}"></div>
+        <div class="field"><label class="f">dann alle … Tage</label><input id="edREvery" type="number" min="1" max="60" value="${e.remind_every || 7}"></div>
+      </div>
+      <div class="chips" style="margin-bottom:8px"><button class="chip" data-rp="28|7">4 Wochen vorher, wöchentlich</button><button class="chip" data-rp="14|7">2 Wochen vorher, wöchentlich</button><button class="chip" data-rp="7|1">1 Woche vorher, täglich</button><button class="chip" data-rp="60|14">2 Monate vorher, alle 2 Wochen</button></div>
+      <div class="hint vi" id="edRemindInfo"></div></div>
+    </fieldset>
+    <fieldset><legend>Notizen & Rechnungen</legend>
+      <div class="field"><textarea id="edNotes" placeholder="z. B. Kundennummer, Sicherheitsfrage-Hinweis, iCloud vom iPhone XY …">${v("notes")}</textarea></div>
+      <div class="field"><label class="f">Stichwörter (für die Suche)</label><input id="edTags" value="${v("tags")}" placeholder="z. B. handy, familie"></div>
+      <div class="field"><label class="f">Rechnungen / Dateien (PDF, Bild …)</label>
+        <div class="list" id="edAtt">${e.attachments.map(a => `<div class="li"><span>📎</span><span class="t">${esc(a.name)} <span class="muted tiny">${(a.size / 1024).toFixed(0)} KB · ${deDate(a.added)}</span></span><button class="ibtn" data-aopen="${a.id}">Öffnen</button><button class="ibtn" data-adel="${a.id}">🗑</button></div>`).join("")}</div>
+        <input type="file" id="edFiles" multiple style="margin-top:8px"></div>
+    </fieldset>
+    <div class="foot">${!isNew ? `<button class="btn danger" id="edDel">🗑 Löschen</button>` : ""}<div class="spacer"></div><button class="btn ghost" id="edCancelBtn">Abbrechen</button><button class="btn" id="edSave">💾 Speichern</button></div>`);
+  let pwTouched = false, pwDelete = false;
+  const upd = () => {
+    $("#edPaidBox").style.display = $("#edPaid").checked ? "" : "none";
+    $("#edRemindBox").style.display = $("#edRemind").checked ? "" : "none";
+    const target = [$("#edCancel").value, $("#edEnd").value].filter(Boolean).sort()[0];
+    const R = +$("#edRDays").value || 28, E = Math.max(1, +$("#edREvery").value || 7);
+    const steps = []; for (let d = R; d > 0; d -= E) steps.push(d); steps.push(1, 0);
+    const uniq = [...new Set(steps)].sort((a, b) => b - a);
+    $("#edRemindInfo").innerHTML = target ? `Du bekommst Meldungen ${uniq.map(d => d === 0 ? "am Tag selbst" : d === 1 ? "am Vortag" : relDays(d).replace("in ", "") + " vorher").join(", ")} – bezogen auf den ${deDate(target)}. Uhrzeit und Kanäle (Windows, Telegram, E-Mail) stellst du unter Einstellungen ein.`
+      : `⚠️ Bitte oben „Läuft bis“ oder „Kündigen bis“ eintragen – sonst weiß A3 nicht, wann es erinnern soll.`;
+  };
+  ["#edPaid", "#edRemind", "#edEnd", "#edCancel", "#edRDays", "#edREvery"].forEach(s => $(s).addEventListener("input", upd));
+  upd();
+  $$("#dlg [data-rp]").forEach(b => b.onclick = () => { const [a, c] = b.dataset.rp.split("|"); $("#edRDays").value = a; $("#edREvery").value = c; upd(); });
+  $$("#edPresets .chip").forEach(b => b.onclick = () => { $("#edName").value = b.dataset.n; $("#edUrl").value = b.dataset.u; $$("#edPresets .chip").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#edPw").addEventListener("input", () => { pwTouched = true; pwDelete = false; });
+  $("#edPwShow").onclick = async () => {
+    const i = $("#edPw");
+    if (i.type === "text") { i.type = "password"; return; }
+    if (!i.value && e.id && (e.has_password || e.keepass_uuid)) { const p = await fetchPassword(e.id); if (p == null) return; i.value = p; }
+    i.type = "text";
+  };
+  $("#edPwGen").onclick = () => { $("#edPw").value = genPassword(); $("#edPw").type = "text"; pwTouched = true; pwDelete = false; };
+  if ($("#edPwDel")) $("#edPwDel").onclick = () => { pwDelete = true; pwTouched = false; $("#edPw").value = ""; $("#edPw").placeholder = "wird beim Speichern gelöscht"; };
+  $("#edCancelBtn").onclick = closeModal;
+  if ($("#edDel")) $("#edDel").onclick = () => deleteEntry(e.id);
+  $$("#dlg [data-aopen]").forEach(b => b.onclick = () => api("/api/attachment/open", {id: +b.dataset.aopen}).catch(fail));
+  $$("#dlg [data-adel]").forEach(b => b.onclick = async () => { await api("/api/attachment/delete", {id: +b.dataset.adel}).catch(fail); b.closest(".li").remove(); await load(); });
+  $("#edSave").onclick = async () => {
+    const body = {
+      id: e.id || undefined, name: $("#edName").value.trim(), category: $("#edCat").value, url: $("#edUrl").value.trim(),
+      account: $("#edAcc").checked, favorite: $("#edFav").checked, login: $("#edLogin").value.trim(), email: $("#edMail").value.trim(),
+      paid: $("#edPaid").checked, amount: $("#edAmount").value, interval: $("#edInterval").value, billing_day: $("#edDay").value,
+      start_date: $("#edStart").value, end_date: $("#edEnd").value, cancel_by: $("#edCancel").value,
+      remind: $("#edRemind").checked, remind_days: $("#edRDays").value, remind_every: $("#edREvery").value,
+      notes: $("#edNotes").value, tags: $("#edTags").value.trim(),
+    };
+    if (!body.name) return toast("Bitte einen Namen eingeben.", true);
+    if (body.remind && !body.end_date && !body.cancel_by) return toast("Für die Erinnerung bitte „Läuft bis“ oder „Kündigen bis“ eintragen.", true);
+    if (pwTouched && $("#edPw").value) { body.password_changed = true; body.password = $("#edPw").value; }
+    if (pwDelete) { body.password_changed = true; body.password = ""; }
+    $("#edSave").disabled = true;
+    try {
+      const r = await api("/api/entry/save", body);
+      for (const f of $("#edFiles").files) await api("/api/attachment/add", {entry_id: r.id, name: f.name, data: await readFile(f)});
+      closeModal();
+      toast(isNew ? `„${body.name}“ hinzugefügt.` : "Gespeichert.");
+      await load();
+    } catch (err) { fail(err); $("#edSave").disabled = false; }
+  };
+}
+async function deleteEntry(id) {
+  const e = D.entries.find(x => x.id === id);
+  if (!e || !await ask(`„<b>${esc(e.name)}</b>“ wirklich löschen? Gespeichertes Passwort und Anhänge werden ebenfalls gelöscht.`, "Löschen", true)) return;
+  try { await api("/api/entry/delete", {id}); toast("Gelöscht."); await load(); } catch (err) { fail(err); }
+}
+async function fetchPassword(id, kpPw) {
+  try {
+    const r = await api("/api/entry/password", kpPw != null ? {id, password: kpPw} : {id});
+    return r.password;
+  } catch (e) {
+    if (e.need_keepass) {
+      const p = await prompt2("KeePass entsperren", "KeePass-Master-Passwort", "password", "Das Passwort dieses Eintrags steht in deiner KeePass-Datenbank. A3 merkt sich das KeePass-Passwort nur, bis A3 gesperrt wird.");
+      if (p == null) return null;
+      return fetchPassword(id, p);
+    }
+    fail(e); return null;
+  }
+}
+
+/* ================================================================ Kategorien */
+function editCategory(c = null) {
+  const icons = ["📁","💬","✉️","📰","💳","🌐","📈","🎌","🎬","🎮","💾","⭐","🛒","🏦","📱","☁️","🎵","📚","🏠","🚗","❤️","🔧","🎨","⚽"];
+  openModal(`<h2>${c ? "Kategorie bearbeiten" : "＋ Neue Kategorie"}</h2>
+    <div class="field"><label class="f">Name</label><input id="ctName" value="${esc(c?.name || "")}" placeholder="z. B. Banken, Cloud-Speicher, Musik"></div>
+    <div class="field"><label class="f">Symbol</label><div class="chips" id="ctIcons">${icons.map(i => `<button class="chip ${i === (c?.icon || "📁") ? "on" : ""}" data-i="${i}">${i}</button>`).join("")}</div></div>
+    ${c ? `<div class="flex" style="margin-top:6px"><button class="btn ghost sm" id="ctUp">▲ nach oben</button><button class="btn ghost sm" id="ctDown">▼ nach unten</button></div>` : ""}
+    <div class="foot">${c ? `<button class="btn danger" id="ctDel">🗑 Kategorie löschen</button>` : ""}<div class="spacer"></div><button class="btn ghost" id="ctNo">Abbrechen</button><button class="btn" id="ctOk">Speichern</button></div>`, "small");
+  let icon = c?.icon || "📁";
+  $$("#ctIcons .chip").forEach(b => b.onclick = () => { icon = b.dataset.i; $$("#ctIcons .chip").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#ctNo").onclick = closeModal;
+  $("#ctOk").onclick = async () => {
+    try { const r = await api("/api/category/save", {id: c?.id, name: $("#ctName").value, icon}); closeModal(); view.page = "cat:" + r.id; await load(); } catch (e) { fail(e); }
+  };
+  if (c) {
+    $("#ctUp").onclick = async () => { await api("/api/category/move", {id: c.id, dir: -1}).catch(fail); await load(); };
+    $("#ctDown").onclick = async () => { await api("/api/category/move", {id: c.id, dir: 1}).catch(fail); await load(); };
+    $("#ctDel").onclick = () => deleteCategory(c);
+  }
+}
+function deleteCategory(c) {
+  const others = D.categories.filter(x => x.id !== c.id);
+  openModal(`<h2>Kategorie „${esc(c.name)}“ löschen</h2>
+    <p>Diese Kategorie hat <b>${c.count}</b> Einträge. Was soll mit ihnen passieren?</p>
+    <div class="field"><select id="cdMove"><option value="">Einträge ebenfalls löschen</option>${others.map(o => `<option value="${esc(o.id)}" ${c.count ? (o.id === "web" ? "selected" : "") : ""}>Verschieben nach: ${esc(o.icon)} ${esc(o.name)}</option>`).join("")}</select></div>
+    <div class="foot"><button class="btn ghost" id="cdNo">Abbrechen</button><button class="btn danger" id="cdOk">Kategorie löschen</button></div>`, "small");
+  $("#cdNo").onclick = closeModal;
+  $("#cdOk").onclick = async () => {
+    try { await api("/api/category/delete", {id: c.id, move_to: $("#cdMove").value}); closeModal(); view.page = "home"; await load(); toast("Kategorie gelöscht."); } catch (e) { fail(e); }
+  };
+}
+
+/* ================================================================ Serien */
+function seriesCard(s) {
+  const soon = s.next_air && (new Date(s.next_air) - new Date()) < 3 * 864e5 && new Date(s.next_air) > new Date();
+  const kindL = {tv: "TV-Serie", anime: "Anime", manuell: "Ohne Termin-Abfrage"}[s.kind] || s.kind;
+  const stL = {schaue: "Schaue ich", warte: "Warte auf neue Folgen", pausiert: "Pausiert", fertig: "Fertig geschaut"};
+  return `<div class="scard ${soon ? "soon" : ""}">
+    ${s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="noimg">${s.kind === "anime" ? "🎌" : "📺"}</div>`}
+    <div class="body">
+      <div class="flex" style="gap:6px"><span class="ttl">${esc(s.title)}</span></div>
+      <div class="flex" style="gap:6px"><span class="pill mu">${esc(kindL)}</span><span class="pill ${s.status === "fertig" ? "mu" : s.status === "schaue" ? "ok" : "go"}">${esc(stL[s.status] || s.status)}</span>${s.wait_dub ? `<span class="pill vi">🇩🇪 warte auf Synchro</span>` : ""}${s.show_status ? `<span class="pill mu">${esc(s.show_status)}</span>` : ""}</div>
+      <div class="epbox">Gesehen: <button class="ibtn" data-step="${s.id}|-1">−</button><b>S${String(s.season).padStart(2, "0")} F${String(s.episode).padStart(2, "0")}</b><button class="ibtn" data-step="${s.id}|1">＋</button></div>
+      ${s.next_air ? `<div class="next">⏭ <b>${esc(s.next_label || "Nächste Folge")}</b><br>${airText(s.next_air)}${s.kind === "anime" ? ' <span class="muted tiny">(japanisch)</span>' : ""}</div>` : s.ext_id ? `<div class="muted small">Kein Termin für die nächste Folge bekannt.</div>` : ""}
+      ${s.latest_label ? `<div class="small muted">Neueste: ${esc(s.latest_label)}${s.latest_air ? " · " + new Date(s.latest_air).toLocaleDateString("de-DE") : ""}</div>` : ""}
+      ${s.note ? `<div class="small">📝 ${esc(s.note)}</div>` : ""}
+      <div class="flex" style="gap:6px;margin-top:auto">${s.watch_url ? `<button class="ibtn open" data-url="${esc(s.watch_url)}">▶ Ansehen</button>` : ""}${s.url ? `<button class="ibtn" data-url="${esc(s.url)}">ℹ Info</button>` : ""}
+        <div class="spacer"></div>${s.ext_id ? `<button class="ibtn" data-srefresh="${s.id}" title="Termin jetzt abfragen">🔄</button>` : ""}<button class="ibtn" data-sedit="${s.id}">✎</button><button class="ibtn" data-sdel="${s.id}">🗑</button></div>
+    </div></div>`;
+}
+function pageSeries() {
+  const act = D.series.filter(s => s.status !== "fertig"), done = D.series.filter(s => s.status === "fertig");
+  let h = `<div class="flex"><h1 class="page">📺 Serien & Folgen</h1><div class="spacer"></div><button class="btn ghost sm" id="serRefresh">🔄 Termine aktualisieren</button><button class="btn" id="serAdd">＋ Serie hinzufügen</button></div>
+    <p class="sub">Merk dir, wo du gerade bist. A3 holt automatisch, wann die nächste Folge kommt (TV-Serien über TVmaze, Anime über AniList), und meldet sich am Tag selbst.</p>`;
+  h += act.length ? `<div class="scards">${act.map(seriesCard).join("")}</div>` : `<div class="card empty"><div class="big">📺</div><p>Noch keine Serien. Füge z. B. „Curse of Oak Island“ oder „One Piece“ hinzu.</p></div>`;
+  if (done.length) h += `<h2 style="color:var(--head);margin-top:24px">✅ Fertig geschaut</h2><div class="scards">${done.map(seriesCard).join("")}</div>`;
+  h += `<div class="hint" style="margin-top:18px">ℹ️ Bei Anime ist der Termin die <b>japanische</b> Ausstrahlung. Wann die deutsche Synchro (z. B. auf AniWorld oder Crunchyroll) kommt, liefert kein Dienst – dafür gibt es „warte auf Synchro“ und die Notiz.</div>`;
+  return h;
+}
+function seriesDialog(s = {}) {
+  const isNew = !s.id;
+  s = Object.assign({kind: "tv", season: 1, episode: 0, status: "schaue", remind: 1, wait_dub: 0}, s);
+  openModal(`<h2>${isNew ? "＋ Serie hinzufügen" : "✎ " + esc(s.title)}</h2>
+    ${isNew ? `<div class="field"><div class="seg" id="sdKind"><button data-k="tv" class="on">📺 TV-Serie</button><button data-k="anime">🎌 Anime</button><button data-k="manuell">✍️ Ohne Termin-Abfrage</button></div></div>
+    <div class="field" id="sdSearchBox"><label class="f">Suchen</label><div class="pwrow"><input id="sdQ" placeholder="z. B. Curse of Oak Island"><button class="btn sm" id="sdGo">Suchen</button></div>
+      <div class="list" id="sdRes" style="margin-top:8px;max-height:300px;overflow-y:auto"></div></div>` : ""}
+    <div id="sdForm" class="${isNew ? "hidden" : ""}">
+      <div class="row"><div class="field"><label class="f">Titel *</label><input id="sdTitle" value="${esc(s.title || "")}"></div>
+      <div class="field"><label class="f">Status</label><select id="sdStatus">${[["schaue","Schaue ich"],["warte","Warte auf neue Folgen"],["pausiert","Pausiert"],["fertig","Fertig geschaut"]].map(([k, l]) => `<option value="${k}" ${s.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+      <div class="row"><div class="field"><label class="f">Staffel</label><input id="sdSeason" type="number" min="0" value="${s.season}"></div>
+      <div class="field"><label class="f">Gesehen bis Folge</label><input id="sdEp" type="number" min="0" value="${s.episode}"></div></div>
+      <div class="field"><label class="f">Wo schaust du? (Link zum Ansehen, z. B. AniWorld-Seite der Serie)</label><input id="sdWatch" value="${esc(s.watch_url || "")}" placeholder="https://…"></div>
+      <div class="field"><label class="f">Info-Seite</label><input id="sdUrl" value="${esc(s.url || "")}"></div>
+      <label class="check"><input type="checkbox" id="sdRemind" ${s.remind ? "checked" : ""}>Bei neuer Folge benachrichtigen</label>
+      <label class="check"><input type="checkbox" id="sdDub" ${s.wait_dub ? "checked" : ""}>Ich warte auf die deutsche Synchro</label>
+      <div class="field" style="margin-top:8px"><label class="f">Notiz</label><input id="sdNote" value="${esc(s.note || "")}" placeholder="z. B. Folge 4 auf Deutsch kommt nächste Woche"></div>
+      <div class="hint tiny" id="sdLink">${s.ext_id ? `Verknüpft mit ${s.kind === "anime" ? "AniList" : "TVmaze"} (Nr. ${esc(s.ext_id)}) – Termine kommen automatisch.` : "Ohne Verknüpfung: keine automatischen Termine."}</div>
+    </div>
+    <div class="foot"><button class="btn ghost" id="sdNo">Abbrechen</button><button class="btn ${isNew ? "hidden" : ""}" id="sdOk">💾 Speichern</button></div>`);
+  let pick = {kind: s.kind, ext_id: s.ext_id || "", image: s.image || ""};
+  $("#sdNo").onclick = closeModal;
+  const showForm = () => { $("#sdForm").classList.remove("hidden"); $("#sdOk").classList.remove("hidden"); };
+  if (isNew) {
+    $$("#sdKind button").forEach(b => b.onclick = () => {
+      $$("#sdKind button").forEach(x => x.classList.toggle("on", x === b));
+      pick = {kind: b.dataset.k, ext_id: "", image: ""};
+      $("#sdSearchBox").classList.toggle("hidden", b.dataset.k === "manuell");
+      $("#sdRes").innerHTML = "";
+      if (b.dataset.k === "manuell") { showForm(); $("#sdLink").textContent = "Ohne Verknüpfung: keine automatischen Termine."; }
+      if (b.dataset.k === "anime") $("#sdDub").checked = true;
+    });
+    const search = async () => {
+      const q = $("#sdQ").value.trim(); if (!q) return;
+      $("#sdRes").innerHTML = `<div class="muted small">Suche …</div>`;
+      try {
+        const r = await api("/api/series/search", {q, kind: pick.kind});
+        $("#sdRes").innerHTML = r.results.length ? r.results.map((x, i) => `<div class="result" data-i="${i}">${x.image ? `<img src="${esc(x.image)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(x.title)}</b><div class="muted tiny">${esc(x.subtitle)}</div></div></div>`).join("")
+          : `<div class="muted small">Nichts gefunden. Versuch es mit dem englischen oder japanischen Titel.</div>`;
+        $$("#sdRes .result").forEach(el => el.onclick = () => {
+          const x = r.results[+el.dataset.i];
+          pick = {kind: x.kind, ext_id: x.ext_id, image: x.image};
+          $("#sdTitle").value = x.title; $("#sdUrl").value = x.url;
+          $$("#sdRes .result").forEach(o => o.style.borderColor = o === el ? "var(--gold)" : "");
+          $("#sdLink").textContent = `Verknüpft mit ${x.kind === "anime" ? "AniList" : "TVmaze"} – Termine kommen automatisch.`;
+          showForm();
+        });
+      } catch (e) { $("#sdRes").innerHTML = ""; fail(e); }
+    };
+    $("#sdGo").onclick = search;
+    $("#sdQ").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
+  }
+  $("#sdOk").onclick = async () => {
+    const body = {id: s.id, title: $("#sdTitle").value.trim(), status: $("#sdStatus").value, season: $("#sdSeason").value, episode: $("#sdEp").value,
+      watch_url: $("#sdWatch").value.trim(), url: $("#sdUrl").value.trim(), remind: $("#sdRemind").checked, wait_dub: $("#sdDub").checked,
+      note: $("#sdNote").value.trim(), kind: pick.kind, ext_id: pick.ext_id, image: pick.image};
+    if (!body.title) return toast("Bitte einen Titel eingeben.", true);
+    $("#sdOk").disabled = true;
+    try { await api("/api/series/save", body); closeModal(); toast("Gespeichert."); await load(); } catch (e) { fail(e); $("#sdOk").disabled = false; }
+  };
+}
+
+/* ================================================================ Kosten */
+function pageCosts() {
+  const paid = D.entries.filter(e => e.paid).sort((a, b) => (b.monthly || 0) - (a.monthly || 0));
+  const monthly = paid.reduce((a, e) => a + (e.monthly || 0), 0);
+  const once = paid.filter(e => e.interval === "einmalig").reduce((a, e) => a + (+e.amount || 0), 0);
+  const byCat = {};
+  for (const e of paid) byCat[e.category] = (byCat[e.category] || 0) + (e.monthly || 0);
+  const maxC = Math.max(1, ...Object.values(byCat));
+  const debits = D.upcoming.filter(u => u.kind === "billing");
+  let h = `<h1 class="page">💶 Kosten</h1><p class="sub">Alle kostenpflichtigen Abos und Verträge. Jährliche Beträge sind auf den Monat umgerechnet.</p>
+    <div class="hero"><div class="stats" style="margin-top:0">
+      <div class="stat"><b>${euro(monthly)}</b><span>pro Monat</span></div>
+      <div class="stat"><b>${euro(monthly * 12)}</b><span>pro Jahr</span></div>
+      <div class="stat"><b>${paid.filter(e => e.interval !== "einmalig").length}</b><span>laufende Bezahl-Abos</span></div>
+      ${once ? `<div class="stat"><b>${euro(once)}</b><span>Einmalzahlungen</span></div>` : ""}
+    </div></div>`;
+  if (!paid.length) return h + `<div class="card empty"><div class="big">💶</div><p>Noch keine kostenpflichtigen Einträge. Setz beim Eintrag den Haken „Kostenpflichtig“ und trag Betrag und Intervall ein.</p></div>`;
+  h += `<div class="grid2"><div class="card"><h2>Nach Kategorie (pro Monat)</h2>${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div style="margin-bottom:10px"><div class="flex small"><span>${esc(catById(c)?.icon || "")} ${esc(catById(c)?.name || c)}</span><div class="spacer"></div><b>${euro(v)}</b></div><div class="bar"><i style="width:${(v / maxC * 100).toFixed(1)}%"></i></div></div>`).join("")}</div>
+    <div class="card"><h2>Nächste Abbuchungen (31 Tage)</h2>${debits.length ? `<div class="list">${debits.map(u => `<div class="li"><span class="when">${deDate(u.date)}</span><span class="t">${esc(u.title)}</span><b>${euro(u.amount)}</b></div>`).join("")}</div>` : `<p class="muted small">Trag beim Abo den Abbuchungstag ein, dann erscheinen die Termine hier.</p>`}</div></div>`;
+  h += `<div class="tablewrap"><table><thead><tr><th>Name</th><th>Kategorie</th><th>Betrag</th><th>Intervall</th><th>pro Monat</th><th>Nächste Abbuchung</th><th>Läuft bis / Kündigen bis</th><th></th></tr></thead><tbody>
+    ${paid.map(e => `<tr><td class="name" data-edit="${e.id}">${esc(e.name)}</td><td class="small">${esc(catById(e.category)?.name || "")}</td><td><b>${euro(e.amount)}</b></td><td class="small">${esc(e.interval)}</td><td>${euro(e.monthly)}</td>
+      <td class="small">${e.next_billing ? deDate(e.next_billing) : '<span class="muted">—</span>'}</td><td>${e.end_date ? duePill(e.end_date, "Ende") : ""} ${e.cancel_by ? duePill(e.cancel_by, "Kündigen") : ""}${!e.end_date && !e.cancel_by ? '<span class="muted">—</span>' : ""}</td>
+      <td><button class="ibtn" data-edit="${e.id}">✎</button></td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+
+/* ================================================================ Mitteilungen */
+function pageNotes() {
+  const N = D.notifications;
+  let h = `<div class="flex"><h1 class="page">🔔 Mitteilungen</h1><div class="spacer"></div>${N.length ? `<button class="btn ghost sm" id="nRead">Alle als gelesen markieren</button><button class="btn ghost sm" id="nClear">Liste leeren</button>` : ""}</div>
+    <p class="sub">Alle Erinnerungen, die A3 verschickt hat. Kanäle und Uhrzeit stellst du unter Einstellungen ein.</p>`;
+  h += N.length ? `<div class="list">${N.map(n => `<div class="li" style="${n.read ? "" : "border-color:var(--violet)"}"><span class="when">${new Date(n.at).toLocaleString("de-DE", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"})}</span><span class="t"><b>${esc(n.title)}</b><div class="small muted" style="white-space:pre-line">${esc(n.text)}</div></span>${n.read ? "" : '<span class="pill vi">neu</span>'}</div>`).join("")}</div>`
+    : `<div class="card empty"><div class="big">🔔</div><p>Noch keine Mitteilungen.</p></div>`;
+  return h;
+}
+
+/* ================================================================ Einstellungen */
+function pageSettings() {
+  const s = D.settings;
+  const tog = (k, l) => `<label class="check"><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}>${l}</label>`;
+  const profs = S.profiles;
+  return `<h1 class="page">⚙️ Einstellungen</h1><p class="sub">Änderungen werden sofort gespeichert.</p>
+  <div class="card"><h2>🎨 Aussehen</h2><div class="swatches">${THEMES.map(([k, l, c]) => `<button class="swatch ${s.theme === k ? "on" : ""}" data-theme="${k}"><div class="c">${c.map(x => `<i style="background:${x}"></i>`).join("")}</div>${l}</button>`).join("")}</div></div>
+
+  <div class="card"><h2>🔔 Erinnerungen & Benachrichtigungen</h2>
+    <div class="row"><div class="field"><label class="f">Uhrzeit für Tages-Erinnerungen</label><input type="time" data-set="notify_time" value="${esc(s.notify_time)}"></div><div></div></div>
+    ${tog("series_morning", "Am Morgen melden, wenn heute eine neue Folge kommt")}
+    ${tog("series_release", "Melden, sobald die neue Folge erschienen ist")}
+    ${tog("billing_notice", "Am Vortag einer Abbuchung erinnern")}
+    <h3>Wohin sollen Meldungen gehen?</h3>
+    <div class="flex">${tog("notify_windows", "🪟 Windows-Meldung")} <button class="btn ghost sm" data-test="windows">Test</button></div>
+    <div class="flex">${tog("notify_telegram", "📱 Telegram (Push aufs Handy)")} <button class="btn ghost sm" data-test="telegram">Test</button></div>
+    <div class="flex">${tog("notify_email", "✉️ E-Mail")} <button class="btn ghost sm" data-test="email">Test</button></div>
+    <h3>📱 Telegram einrichten</h3>
+    <div class="hint">1. In Telegram <b>@BotFather</b> öffnen → <b>/newbot</b> → Namen vergeben → du bekommst einen <b>Bot-Token</b>.<br>2. Den Token hier eintragen.<br>3. Deinem neuen Bot in Telegram eine Nachricht schreiben (z. B. „Hallo“).<br>4. Auf „Chat-ID finden“ klicken und dann „Test“.<br>Tipp: Wenn du beim ARGOS-Tracker schon einen Bot hast, kannst du denselben benutzen.</div>
+    <div class="row"><div class="field"><label class="f">Bot-Token</label><input data-set="telegram_token" value="${esc(s.telegram_token)}" placeholder="123456:ABC…" autocomplete="off"></div>
+    <div class="field"><label class="f">Chat-ID</label><div class="pwrow"><input data-set="telegram_chat_id" id="tgChat" value="${esc(s.telegram_chat_id)}"><button class="btn ghost sm" id="tgFind">Chat-ID finden</button></div></div></div>
+    <h3>✉️ E-Mail einrichten</h3>
+    <div class="row"><div class="field"><label class="f">SMTP-Server</label><input data-set="smtp_host" value="${esc(s.smtp_host)}" placeholder="z. B. mail.gmx.net"></div>
+    <div class="field"><label class="f">Port</label><input data-set="smtp_port" type="number" value="${esc(s.smtp_port)}"></div></div>
+    <div class="row"><div class="field"><label class="f">Benutzer (Absender)</label><input data-set="smtp_user" value="${esc(s.smtp_user)}" autocomplete="off"></div>
+    <div class="field"><label class="f">Passwort</label><input data-set="smtp_password" type="password" value="${esc(s.smtp_password)}" autocomplete="new-password"></div>
+    <div class="field"><label class="f">Empfänger (leer = an dich selbst)</label><input data-set="email_to" value="${esc(s.email_to)}"></div></div>
+    <p class="tiny muted">Hinweis: Die Zugangsdaten für Telegram und E-Mail liegen unverschlüsselt im Ordner „daten“, damit Erinnerungen auch im gesperrten Zustand verschickt werden können (wie beim ARGOS-Tracker).</p>
+  </div>
+
+  <div class="card"><h2>🔑 KeePass</h2>
+    <p class="muted small" style="margin-top:-4px">Lies deine KeePass-Datenbank (.kdbx) ein und übernimm die Einträge. Du entscheidest, ob die Passwörter verschlüsselt in A3 kopiert werden oder in KeePass bleiben (dann fragt A3 beim Anzeigen nach dem KeePass-Passwort).</p>
+    <div class="field"><label class="f">KeePass-Datei</label><div class="pwrow"><input id="kpPath" value="${esc(s.keepass_path)}" placeholder="C:\\…\\Datenbank.kdbx"><button class="btn ghost sm" id="kpFind">🔎 Auf dem PC suchen</button>${DESKTOP ? `<button class="btn ghost sm" id="kpBrowse">Durchsuchen …</button>` : ""}</div><div id="kpFound" class="chips" style="margin-top:6px"></div></div>
+    <div class="row"><div class="field"><label class="f">KeePass-Master-Passwort</label><input id="kpPw" type="password" autocomplete="off"></div>
+    <div class="field"><label class="f">Schlüsseldatei (nur falls du eine benutzt)</label><input id="kpKey" placeholder="leer lassen, wenn keine"></div></div>
+    <button class="btn" id="kpRead">KeePass-Einträge lesen</button>
+    <div id="kpList"></div>
+  </div>
+
+  <div class="card"><h2>💾 Sicherung, Gast-Datei & Excel</h2>
+    <div class="grid2">
+      <div><h3 style="margin-top:0">Sicherung erstellen</h3><p class="small muted">Alles in <b>einer</b> verschlüsselten Datei (.a3) – mit Passwörtern, Serien und Rechnungen. Damit kannst du alles wiederherstellen oder auf einem anderen PC laden.</p>
+        <button class="btn" id="bkMake">💾 Sicherung erstellen</button> <button class="btn ghost" id="bkGuest" title="Ohne deine Einstellungen (Telegram, E-Mail)">🎒 Gast-Datei für einen anderen PC</button></div>
+      <div><h3 style="margin-top:0">Sicherung / Gast-Datei laden</h3><p class="small muted">Eine .a3-Datei einlesen: zu deinem Profil hinzufügen, dein Profil ersetzen oder als eigenes <b>Gast-Profil</b> anlegen (z. B. wenn dich ein Kumpel besucht).</p>
+        <input type="file" id="bkFile" accept=".a3,application/json"></div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div><h3>Excel</h3><p class="small muted">Export: eine Tabelle pro Kategorie (ohne Passwörter). Import: eine Excel-Datei im selben Aufbau einlesen – jedes Tabellenblatt wird zu einer Kategorie.</p>
+        <button class="btn ghost" id="xlExp">📊 Als Excel exportieren</button> <label class="btn ghost" style="display:inline-block">📥 Excel importieren<input type="file" id="xlFile" accept=".xlsx" class="hidden"></label></div>
+      <div><h3>Ordner</h3><p class="small muted">Sicherungen und Exporte landen im Ordner „Export“ neben dem Programm.</p>
+        <button class="btn ghost sm" data-folder="export">📂 Export-Ordner öffnen</button> <button class="btn ghost sm" data-folder="daten">📂 Daten-Ordner öffnen</button></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>👥 Profile</h2>
+    <p class="muted small" style="margin-top:-4px">Jedes Profil hat eigene Einträge und ein eigenes Master-Passwort. Gast-Profile verschicken keine Erinnerungen.</p>
+    <div class="list">${profs.map(p => `<div class="li"><span>${p.guest ? "🎒" : "👤"}</span><span class="t"><b>${esc(p.name)}</b> ${p.id === S.profile?.id ? '<span class="pill ok">aktiv</span>' : ""} ${p.guest ? '<span class="pill vi">Gast</span>' : ""}</span>
+      ${p.id !== S.profile?.id ? `<button class="ibtn" data-pswitch="${esc(p.id)}">Wechseln</button>` : ""}<button class="ibtn" data-pren="${esc(p.id)}">✎</button><button class="ibtn" data-pdel="${esc(p.id)}">🗑</button></div>`).join("")}</div>
+    <div style="margin-top:10px"><button class="btn ghost sm" id="pNew">＋ Neues Profil</button></div>
+  </div>
+
+  <div class="card"><h2>🔒 Sicherheit</h2>
+    <div class="row"><div class="field"><label class="f">Automatisch sperren nach … Minuten ohne Benutzung (0 = nie)</label><input type="number" min="0" max="600" data-set="autolock_minutes" value="${esc(s.autolock_minutes)}"></div><div></div></div>
+    <button class="btn ghost" id="pwChange">Master-Passwort ändern</button>
+  </div>
+
+  <div class="card"><h2>🗂️ Kategorien</h2><div class="list">${D.categories.map(c => `<div class="li"><span style="font-size:18px">${esc(c.icon)}</span><span class="t"><b>${esc(c.name)}</b> <span class="muted small">· ${c.count} Einträge</span></span><button class="ibtn" data-cmove="${esc(c.id)}|-1">▲</button><button class="ibtn" data-cmove="${esc(c.id)}|1">▼</button><button class="ibtn" data-catedit="${esc(c.id)}">✎</button></div>`).join("")}</div>
+    <div style="margin-top:10px" class="flex"><button class="btn ghost sm" id="catNew">＋ Neue Kategorie</button><button class="btn ghost sm" id="wizAgain">🧭 Einrichtungs-Assistent nochmal starten</button></div></div>
+
+  <div class="card"><h2>ℹ️ Über A3</h2><p class="small muted" style="margin:0">A3 – All Accounts App · Version ${esc(S.version)} vom ${esc(S.version_date)} · Programmordner: ${esc(S.base)}<br>Deine Daten bleiben auf diesem PC. Passwörter sind mit AES-256 verschlüsselt (Schlüssel aus deinem Master-Passwort).</p></div>`;
+}
+
+async function saveSetting(k, v) {
+  try { const r = await api("/api/settings", {[k]: v}); D.settings = r.settings; if (k === "theme") { applyTheme(v); render(); } }
+  catch (e) { fail(e); }
+}
+
+/* ---------- KeePass ---------- */
+let KP = [];
+async function keepassRead() {
+  const path = $("#kpPath").value.trim().replace(/^"|"$/g, "");
+  if (!path) return toast("Bitte zuerst den Pfad zur .kdbx-Datei angeben.", true);
+  $("#kpRead").disabled = true; $("#kpRead").textContent = "Lese …";
+  try {
+    const r = await api("/api/keepass/list", {path, password: $("#kpPw").value, keyfile: $("#kpKey").value.trim()});
+    KP = r.items.map(x => Object.assign(x, {category: guessCategory(x.title, x.url), sel: !x.linked}));
+    renderKeepass();
+  } catch (e) { fail(e); }
+  $("#kpRead").disabled = false; $("#kpRead").textContent = "KeePass-Einträge lesen";
+}
+function renderKeepass() {
+  const opts = c => D.categories.map(k => `<option value="${esc(k.id)}" ${k.id === validCat(c) ? "selected" : ""}>${esc(k.icon)} ${esc(k.name)}</option>`).join("");
+  $("#kpList").innerHTML = `<div class="hint vi" style="margin-top:14px">${KP.length} Einträge gefunden. Die Kategorie ist geraten – bitte prüfen. Bereits verknüpfte Einträge sind abgewählt (erneut übernehmen = aktualisieren).</div>
+    <div class="flex" style="margin:8px 0"><button class="btn ghost sm" id="kpAll">Alle auswählen</button><button class="btn ghost sm" id="kpNone">Keine</button><div class="spacer"></div>
+      <label class="check"><input type="checkbox" id="kpCopy" checked>Passwörter verschlüsselt in A3 übernehmen</label></div>
+    <div class="tablewrap" style="max-height:460px;overflow-y:auto"><table><thead><tr><th></th><th>Titel</th><th>Benutzer</th><th>Webseite</th><th>KeePass-Gruppe</th><th>Kategorie in A3</th></tr></thead><tbody>
+    ${KP.map((x, i) => `<tr><td><input type="checkbox" data-kpsel="${i}" ${x.sel ? "checked" : ""}></td><td><b>${esc(x.title)}</b> ${x.linked ? '<span class="pill ok">schon in A3</span>' : ""}</td><td class="small">${esc(x.username)}</td><td class="small">${esc(domainOf(x.url) || x.url)}</td><td class="small muted">${esc(x.group)}</td>
+      <td><select data-kpcat="${i}" style="min-width:160px">${opts(x.category)}</select></td></tr>`).join("")}</tbody></table></div>
+    <div style="margin-top:10px"><button class="btn" id="kpImport">✅ Ausgewählte übernehmen</button></div>`;
+  $$("[data-kpsel]").forEach(c => c.onchange = () => KP[+c.dataset.kpsel].sel = c.checked);
+  $$("[data-kpcat]").forEach(c => c.onchange = () => KP[+c.dataset.kpcat].category = c.value);
+  $("#kpAll").onclick = () => { KP.forEach(x => x.sel = true); renderKeepass(); };
+  $("#kpNone").onclick = () => { KP.forEach(x => x.sel = false); renderKeepass(); };
+  $("#kpImport").onclick = async () => {
+    const items = KP.filter(x => x.sel).map(x => Object.assign({}, x, {category: validCat(x.category)}));
+    if (!items.length) return toast("Bitte mindestens einen Eintrag auswählen.", true);
+    try {
+      const r = await api("/api/keepass/import", {items, copy_passwords: $("#kpCopy").checked, path: $("#kpPath").value.trim()});
+      toast(`${r.count} Einträge aus KeePass übernommen.`);
+      KP = []; await load();
+    } catch (e) { fail(e); }
+  };
+}
+
+/* ---------- Sicherung ---------- */
+async function makeBackup(guest) {
+  const pw = await prompt2(guest ? "Gast-Datei erstellen" : "Sicherung erstellen", "Passwort für die Datei (mindestens 6 Zeichen)", "password",
+    guest ? "Diese Datei enthält deine Einträge mit Passwörtern – aber nicht deine Einstellungen (Telegram, E-Mail). Nimm sie mit zu einem anderen PC und lade sie dort in A3 als Gast-Profil. Das Passwort brauchst du dort zum Öffnen."
+          : "Die Sicherung wird mit diesem Passwort verschlüsselt. Ohne das Passwort lässt sie sich nicht öffnen – bitte gut merken.");
+  if (pw == null) return;
+  try { const r = await api("/api/backup/create", {password: pw, guest_file: guest}); toast(`Gespeichert: ${r.file}`, false, 7000); }
+  catch (e) { fail(e); }
+}
+async function loadBackup(file) {
+  const text = await readFile(file, true);
+  const pw = await prompt2("Datei öffnen", "Passwort der Datei", "password", esc(file.name));
+  if (pw == null) return;
+  let sum;
+  try { sum = (await api("/api/backup/inspect", {data: text, password: pw})).summary; } catch (e) { return fail(e); }
+  openModal(`<h2>📦 ${esc(file.name)}</h2>
+    <p>Erstellt am ${esc(new Date(sum.created).toLocaleString("de-DE"))}: <b>${sum.entries}</b> Einträge (${sum.passwords} mit Passwort), <b>${sum.series}</b> Serien, <b>${sum.attachments}</b> Anhänge, ${sum.categories} Kategorien.</p>
+    <div class="list">
+      <label class="li"><input type="radio" name="bkm" value="new" checked><span class="t"><b>Als eigenes Gast-Profil laden</b><div class="small muted">z. B. für einen Besuch. Deine eigenen Daten bleiben unberührt.</div></span></label>
+      <label class="li"><input type="radio" name="bkm" value="merge"><span class="t"><b>Zu meinem Profil hinzufügen</b><div class="small muted">Neue Einträge kommen dazu, gleiche werden aktualisiert.</div></span></label>
+      <label class="li"><input type="radio" name="bkm" value="replace"><span class="t"><b>Mein Profil ersetzen (Wiederherstellen)</b><div class="small muted">Alles im aktuellen Profil wird durch die Sicherung ersetzt.</div></span></label>
+    </div>
+    <div id="bkNewBox" style="margin-top:12px"><div class="row"><div class="field"><label class="f">Name des Profils</label><input id="bkName" value="Gast"></div>
+      <div class="field"><label class="f">Master-Passwort für dieses Profil</label><input id="bkMaster" type="password" placeholder="leer = Passwort der Datei"></div></div>
+      <label class="check"><input type="checkbox" id="bkIsGuest" checked>Gast-Profil (keine Erinnerungen verschicken)</label></div>
+    <div id="bkSetBox" class="hidden"><label class="check"><input type="checkbox" id="bkSettings">Auch Einstellungen übernehmen (Telegram, E-Mail, Farben)</label></div>
+    <div class="foot"><button class="btn ghost" id="bkNo">Abbrechen</button><button class="btn" id="bkOk">Laden</button></div>`);
+  const mode = () => $("input[name=bkm]:checked").value;
+  $$("input[name=bkm]").forEach(r => r.onchange = () => { $("#bkNewBox").classList.toggle("hidden", mode() !== "new"); $("#bkSetBox").classList.toggle("hidden", mode() === "new"); });
+  $("#bkNo").onclick = closeModal;
+  $("#bkOk").onclick = async () => {
+    const m = mode();
+    if (m === "replace" && !await ask("Wirklich <b>alle Einträge im aktuellen Profil ersetzen</b>? Das lässt sich nicht rückgängig machen. Tipp: Vorher selbst eine Sicherung erstellen.", "Ersetzen", true)) return;
+    try {
+      if (m === "new") {
+        const master = $("#bkMaster").value || pw;
+        if (master.length < 8) return toast("Das Master-Passwort für das Profil muss mindestens 8 Zeichen haben – bitte eins eintragen.", true);
+        const pname = $("#bkName").value.trim() || "Gast";
+        const r = await api("/api/backup/new-profile", {data: text, password: pw, master, name: pname, guest: $("#bkIsGuest").checked});
+        closeModal(); toast(`Profil „${pname}“ angelegt: ${r.result.added} Einträge.`);
+      } else {
+        const r = await api("/api/backup/restore", {data: text, password: pw, mode: m, with_settings: $("#bkSettings").checked});
+        closeModal(); toast(`Fertig: ${r.result.added} neu, ${r.result.updated} aktualisiert, ${r.result.series} Serien.`);
+      }
+      view.page = "home"; await load();
+    } catch (e) { fail(e); }
+  };
+}
+
+/* ================================================================ Einrichtungs-Assistent */
+function startWizard() {
+  const cats = D.categories.filter(c => PRESETS[c.id] || true);
+  const picked = {};
+  let i = -1;
+  const step = () => {
+    if (i < 0) {
+      openModal(`<h2>🧭 Einrichtung</h2><p>Jetzt gehen wir Kategorie für Kategorie durch. Klick einfach an, wo du einen Account hast oder was du oft benutzt. Eigene Seiten kannst du unten eintippen.</p>
+        <p class="muted small">Login, Passwort, Kosten und Erinnerungen trägst du danach in der Tabelle ein – oder holst sie aus KeePass (Einstellungen → KeePass). Du kannst jederzeit überspringen und alles später machen.</p>
+        <div class="foot"><button class="btn ghost" id="wzSkip">Überspringen</button><button class="btn" id="wzNext">Los geht's ▶</button></div>`);
+      $("#wzSkip").onclick = finish; $("#wzNext").onclick = () => { i = 0; step(); };
+      return;
+    }
+    const c = cats[i];
+    const pre = PRESETS[c.id] || [];
+    picked[c.id] = picked[c.id] || [];
+    const isOn = n => picked[c.id].some(p => p[0] === n);
+    const have = n => D.entries.some(e => e.category === c.id && e.name.toLowerCase() === n.toLowerCase());
+    const others = D.entries.filter(e => e.category === c.id && !pre.some(q => q[0].toLowerCase() === e.name.toLowerCase()));
+    openModal(`<h2>${esc(c.icon)} ${esc(c.name)} <span class="pill mu">${i + 1} / ${cats.length}</span></h2>
+      <p class="muted small">${{social: "Bei welchen Social-Media-Plattformen bist du angemeldet?", email: "Welche E-Mail-Postfächer hast du?", newsletter: "Wo hast du Newsletter abonniert?", abos: "Welche Abos und Verträge hast du (bezahlt oder kostenlos)?", web: "Welche Webseiten besuchst du oft?", trading: "Welche Trading-Seiten und Börsen nutzt du?", anime: "Wo schaust du Anime?", kino: "Wo schaust du Filme und Serien?", games: "Welche Spiele-Plattformen nutzt du?", downloads: "Welche Download-Seiten nutzt du?", hobby: "Seiten für deine Hobbys?"}[c.id] || "Was gehört in diese Kategorie?"}</p>
+      <div class="chips" id="wzChips">${pre.map(([n, u]) => have(n) ? `<button class="chip on" disabled title="Schon eingetragen">✓ ${esc(n)}</button>` : `<button class="chip ${isOn(n) ? "on" : ""}" data-n="${esc(n)}" data-u="${esc(u)}">${esc(n)}</button>`).join("")}
+        ${others.map(e => `<button class="chip on" disabled title="Schon eingetragen">✓ ${esc(e.name)}</button>`).join("")}
+        ${picked[c.id].filter(p => !pre.some(q => q[0] === p[0])).map(([n, u]) => `<button class="chip on" data-n="${esc(n)}" data-u="${esc(u)}">${esc(n)}</button>`).join("")}</div>
+      <div class="pwrow" style="margin-top:14px"><input id="wzName" placeholder="Eigene hinzufügen: Name"><input id="wzUrl" placeholder="Webseite (z. B. aniworld.to)"><button class="btn ghost sm" id="wzAdd">＋</button></div>
+      <div class="foot"><button class="btn ghost" id="wzBack">◀ Zurück</button><button class="btn ghost" id="wzEnd">Beenden</button><div class="spacer"></div><span class="muted small" id="wzCount">${picked[c.id].length} ausgewählt</span><button class="btn" id="wzNext">${i === cats.length - 1 ? "Fertig ✅" : "Weiter ▶"}</button></div>`);
+    $$("#wzChips .chip:not([disabled])").forEach(b => b.onclick = () => {
+      const n = b.dataset.n, u = b.dataset.u;
+      if (isOn(n)) picked[c.id] = picked[c.id].filter(p => p[0] !== n); else picked[c.id].push([n, u]);
+      b.classList.toggle("on", isOn(n));
+      $("#wzCount").textContent = `${picked[c.id].length} ausgewählt`;
+    });
+    const add = () => { const n = $("#wzName").value.trim(); if (!n) return; picked[c.id].push([n, $("#wzUrl").value.trim()]); step(); };
+    $("#wzAdd").onclick = add;
+    $("#wzUrl").addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+    $("#wzName").addEventListener("keydown", e => { if (e.key === "Enter") $("#wzUrl").focus(); });
+    $("#wzBack").onclick = () => { i--; step(); };
+    $("#wzEnd").onclick = finish;
+    $("#wzNext").onclick = () => { if (i === cats.length - 1) finish(); else { i++; step(); } };
+  };
+  const finish = async () => {
+    const entries = [];
+    for (const [cat, list] of Object.entries(picked))
+      for (const [n, u] of list)
+        if (!D.entries.some(e => e.category === cat && e.name.toLowerCase() === n.toLowerCase()))
+          entries.push({category: cat, name: n, url: u, account: !["web", "kino", "downloads"].includes(cat), favorite: ["web", "anime", "kino"].includes(cat)});
+    try {
+      if (entries.length) await api("/api/entry/bulk", {entries});
+      await api("/api/settings", {setup_done: true});
+      closeModal();
+      if (entries.length) toast(`${entries.length} Einträge angelegt. Jetzt kannst du Logins, Passwörter und Kosten ergänzen.`, false, 6000);
+      await load();
+    } catch (e) { fail(e); }
+  };
+  step();
+}
+
+/* ================================================================ Klicks verbinden */
+function bind(m) {
+  $$("[data-go]", m).forEach(b => b.onclick = () => go(b.dataset.go));
+  $$("[data-edit]", m).forEach(b => b.onclick = () => { const e = D.entries.find(x => x.id === +b.dataset.edit); if (e) entryDialog(e); });
+  $$("[data-new]", m).forEach(b => b.onclick = () => entryDialog({}, b.dataset.new));
+  $$("[data-del]", m).forEach(b => b.onclick = () => deleteEntry(+b.dataset.del));
+  $$("[data-open]", m).forEach(b => b.onclick = async () => { try { await api("/api/entry/open", {id: +b.dataset.open}); } catch (e) { fail(e); } });
+  $$("[data-url]", m).forEach(b => b.onclick = () => api("/api/open-url", {url: b.dataset.url}).catch(fail));
+  $$("[data-copy]", m).forEach(b => b.onclick = () => copyText(b.dataset.copy, "Text"));
+  $$("[data-fav]", m).forEach(b => b.onclick = async () => {
+    const e = D.entries.find(x => x.id === +b.dataset.fav);
+    try { await api("/api/entry/save", {id: e.id, name: e.name, favorite: !e.favorite}); await load(); } catch (err) { fail(err); }
+  });
+  $$("[data-show]", m).forEach(b => b.onclick = async () => {
+    const el = $("#pw" + b.dataset.show);
+    if (el.dataset.shown) { el.textContent = "••••••••"; delete el.dataset.shown; return; }
+    const p = await fetchPassword(+b.dataset.show);
+    if (p == null) return;
+    el.textContent = p || "(leer)"; el.dataset.shown = 1;
+    setTimeout(() => { if (el.dataset.shown) { el.textContent = "••••••••"; delete el.dataset.shown; } }, 20000);
+  });
+  $$("[data-cpw]", m).forEach(b => b.onclick = async () => { const p = await fetchPassword(+b.dataset.cpw); if (p) copyText(p); else if (p === "") toast("Kein Passwort gespeichert.", true); });
+  $$("[data-preset]", m).forEach(b => b.onclick = () => { const [n, u] = b.dataset.preset.split("|"); entryDialog({name: n, url: u}, view.page.slice(4)); });
+  $$("[data-catedit]", m).forEach(b => b.onclick = () => editCategory(catById(b.dataset.catedit)));
+  $$("[data-filter]", m).forEach(b => b.onclick = () => { view.filter = b.dataset.filter; render(); });
+  if ($("#catQ", m)) $("#catQ", m).addEventListener("input", e => {
+    view.q = e.target.value; const pos = e.target.selectionStart; render();
+    const n = $("#catQ"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+  });
+  if ($("#catSort", m)) $("#catSort", m).onchange = e => { view.sort = e.target.value; render(); };
+  // Serien
+  if ($("#serAdd", m)) $("#serAdd", m).onclick = () => seriesDialog();
+  if ($("#serRefresh", m)) $("#serRefresh", m).onclick = async () => {
+    toast("Frage Termine ab …");
+    try { const r = await api("/api/series/refresh", {}); await load(); toast(r.errors.length ? "Teilweise fehlgeschlagen: " + r.errors.join("; ") : "Termine aktualisiert.", !!r.errors.length); } catch (e) { fail(e); }
+  };
+  $$("[data-step]", m).forEach(b => b.onclick = async () => { const [id, d] = b.dataset.step.split("|"); await api("/api/series/step", {id: +id, delta: +d}).catch(fail); await load(); });
+  $$("[data-sedit]", m).forEach(b => b.onclick = () => seriesDialog(D.series.find(x => x.id === +b.dataset.sedit)));
+  $$("[data-srefresh]", m).forEach(b => b.onclick = async () => { try { const r = await api("/api/series/refresh", {id: +b.dataset.srefresh}); await load(); if (r.errors.length) toast(r.errors[0], true); } catch (e) { fail(e); } });
+  $$("[data-sdel]", m).forEach(b => b.onclick = async () => {
+    const s = D.series.find(x => x.id === +b.dataset.sdel);
+    if (await ask(`„<b>${esc(s.title)}</b>“ aus der Liste entfernen?`, "Entfernen", true)) { await api("/api/series/delete", {id: s.id}).catch(fail); await load(); }
+  });
+  // Mitteilungen
+  if (view.page === "notes" && D.notifications.some(n => !n.read)) api("/api/notifications/read").then(() => { D.notifications.forEach(n => n.read = 1); renderNav(); }).catch(() => {});
+  if ($("#nRead", m)) $("#nRead", m).onclick = async () => { await api("/api/notifications/read").catch(fail); await load(); };
+  if ($("#nClear", m)) $("#nClear", m).onclick = async () => { if (await ask("Alle Mitteilungen aus der Liste löschen?", "Leeren", true)) { await api("/api/notifications/clear").catch(fail); await load(); } };
+  // Einstellungen
+  $$("[data-theme]", m).forEach(b => b.onclick = () => saveSetting("theme", b.dataset.theme));
+  $$("[data-set]", m).forEach(el => el.addEventListener("change", () => {
+    const k = el.dataset.set;
+    let v = el.type === "checkbox" ? el.checked : el.value;
+    if (k === "smtp_port" || k === "autolock_minutes") v = parseInt(v || 0, 10);
+    saveSetting(k, v);
+  }));
+  $$("[data-test]", m).forEach(b => b.onclick = async () => { try { await api("/api/test-notify", {channel: b.dataset.test}); toast("Test verschickt ✔"); } catch (e) { fail(e); } });
+  if ($("#tgFind", m)) $("#tgFind", m).onclick = async () => {
+    try { const r = await api("/api/telegram/chatid", {token: $("[data-set=telegram_token]").value.trim()}); $("#tgChat").value = r.chat_id; await saveSetting("telegram_chat_id", r.chat_id); toast("Chat-ID gefunden: " + r.chat_id); } catch (e) { fail(e); }
+  };
+  if ($("#kpRead", m)) $("#kpRead", m).onclick = keepassRead;
+  if ($("#kpFind", m)) $("#kpFind", m).onclick = async () => {
+    try { const r = await api("/api/keepass/find"); $("#kpFound").innerHTML = r.files.length ? r.files.map(f => `<button class="chip" data-kpf="${esc(f)}">🔑 ${esc(f)}</button>`).join("") : `<span class="muted small">Keine .kdbx-Datei in Downloads, Dokumente oder Desktop gefunden.</span>`;
+      $$("[data-kpf]").forEach(b => b.onclick = () => { $("#kpPath").value = b.dataset.kpf; $("#kpPw").focus(); }); } catch (e) { fail(e); }
+  };
+  if ($("#kpBrowse", m)) $("#kpBrowse", m).onclick = async () => { const p = await window.pywebview.api.pick_file("KeePass-Datenbank (*.kdbx)"); if (p) $("#kpPath").value = p; };
+  if (KP.length && $("#kpList", m)) renderKeepass();
+  if ($("#bkMake", m)) $("#bkMake", m).onclick = () => makeBackup(false);
+  if ($("#bkGuest", m)) $("#bkGuest", m).onclick = () => makeBackup(true);
+  if ($("#bkFile", m)) $("#bkFile", m).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadBackup(f).catch(fail); };
+  if ($("#xlExp", m)) $("#xlExp", m).onclick = async () => { try { const r = await api("/api/xlsx/export"); toast("Gespeichert: " + r.file, false, 7000); } catch (e) { fail(e); } };
+  if ($("#xlFile", m)) $("#xlFile", m).onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { const r = await api("/api/xlsx/import", {data: await readFile(f)}); toast(`Excel eingelesen: ${r.result.added} neu, ${r.result.updated} aktualisiert.`); await load(); } catch (err) { fail(err); }
+  };
+  $$("[data-folder]", m).forEach(b => b.onclick = () => api("/api/open-folder", {which: b.dataset.folder}).catch(fail));
+  $$("[data-pswitch]", m).forEach(b => b.onclick = async () => { try { S = await api("/api/profile/switch", {id: b.dataset.pswitch}); showLock(); } catch (e) { fail(e); } });
+  $$("[data-pren]", m).forEach(b => b.onclick = async () => { const p = S.profiles.find(x => x.id === b.dataset.pren); const n = await prompt2("Profil umbenennen", "Neuer Name", "text"); if (n) { await api("/api/profile/rename", {id: p.id, name: n}).catch(fail); await load(); } });
+  $$("[data-pdel]", m).forEach(b => b.onclick = async () => {
+    const p = S.profiles.find(x => x.id === b.dataset.pdel);
+    if (!await ask(`Profil „<b>${esc(p.name)}</b>“ mit <b>allen</b> Einträgen, Passwörtern und Anhängen endgültig löschen? Das lässt sich nicht rückgängig machen.`, "Endgültig löschen", true)) return;
+    const pw = await prompt2("Profil löschen", `Master-Passwort von „${p.name}“ zur Bestätigung`);
+    if (pw == null) return;
+    try { S = await api("/api/profile/delete", {id: p.id, password: pw}); toast("Profil gelöscht."); if (!S.unlocked) { if (!S.has_profiles) return boot(); return showLock(); } await load(); } catch (e) { fail(e); }
+  });
+  if ($("#pNew", m)) $("#pNew", m).onclick = () => {
+    openModal(`<h2>＋ Neues Profil</h2><div class="field"><label class="f">Name</label><input id="npName"></div><div class="field"><label class="f">Master-Passwort (mind. 8 Zeichen)</label><input id="npPw" type="password"></div>
+      <label class="check"><input type="checkbox" id="npGuest">Gast-Profil (keine Erinnerungen)</label><div class="foot"><button class="btn ghost" id="npNo">Abbrechen</button><button class="btn" id="npOk">Anlegen</button></div>`, "small");
+    $("#npNo").onclick = closeModal;
+    $("#npOk").onclick = async () => { try { S = await api("/api/profile/create", {name: $("#npName").value, password: $("#npPw").value, guest: $("#npGuest").checked}); closeModal(); view.page = "home"; await boot(); } catch (e) { fail(e); } };
+  };
+  if ($("#pwChange", m)) $("#pwChange", m).onclick = () => {
+    openModal(`<h2>Master-Passwort ändern</h2><div class="field"><label class="f">Bisheriges Master-Passwort</label><input id="mcOld" type="password"></div><div class="field"><label class="f">Neues Master-Passwort (mind. 8 Zeichen)</label><input id="mcNew" type="password"></div><div class="field"><label class="f">Neues wiederholen</label><input id="mcNew2" type="password"></div>
+      <div class="foot"><button class="btn ghost" id="mcNo">Abbrechen</button><button class="btn" id="mcOk">Ändern</button></div>`, "small");
+    $("#mcNo").onclick = closeModal;
+    $("#mcOk").onclick = async () => { if ($("#mcNew").value !== $("#mcNew2").value) return toast("Die neuen Passwörter sind nicht gleich.", true); try { await api("/api/password/change", {old: $("#mcOld").value, new: $("#mcNew").value}); closeModal(); toast("Master-Passwort geändert."); } catch (e) { fail(e); } };
+  };
+  if ($("#catNew", m)) $("#catNew", m).onclick = () => editCategory();
+  if ($("#wizAgain", m)) $("#wizAgain", m).onclick = () => startWizard();
+  $$("[data-cmove]", m).forEach(b => b.onclick = async () => { const [id, d] = b.dataset.cmove.split("|"); await api("/api/category/move", {id, dir: +d}).catch(fail); await load(); });
+}
+
+/* ================================================================ Windows-Programm: Titelleiste */
+if (DESKTOP) {
+  document.body.classList.add("desktop");
+  $("#titlebar").classList.remove("hidden");
+  $("#winframe").classList.remove("hidden");
+  $$(".rz").forEach(x => x.classList.remove("hidden"));
+  const call = fn => window.pywebview && window.pywebview.api ? window.pywebview.api[fn]() : null;
+  $("#tbMin").onclick = () => call("minimize");
+  $("#tbMax").onclick = () => call("toggle_max");
+  $("#tbClose").onclick = () => call("close");
+  $("#titlebar").addEventListener("mousedown", e => { if (e.button !== 0 || e.target.closest("button")) return; window.pywebview && window.pywebview.api.drag("move"); });
+  $("#titlebar").addEventListener("dblclick", e => { if (!e.target.closest("button")) call("toggle_max"); });
+  $$("[data-rz]").forEach(el => el.addEventListener("mousedown", e => { if (e.button === 0 && window.pywebview) window.pywebview.api.drag(el.dataset.rz); }));
+}
+
+/* Neue Mitteilungen regelmäßig abholen (zählt nicht als Benutzung für das automatische Sperren) */
+setInterval(async () => {
+  if (!D) return;
+  try {
+    const st = await api("/api/state", {}, {poll: true});
+    if (!st.unlocked) { S = st; return showLock(); }
+    if (st.unread !== D.notifications.filter(n => !n.read).length && $("#modal").classList.contains("hidden")) await load();
+  } catch (e) {}
+}, 60000);
+
+boot();
+</script>
+</body>
+</html>
