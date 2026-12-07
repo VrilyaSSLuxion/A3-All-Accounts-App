@@ -7,6 +7,8 @@ Alle Accounts, Abos, Verträge, Webseiten und Serien an einem Ort – verschlüs
 <p align="center">
 <a href="https://github.com/VrilyaSSLuxion/A3-All-Accounts-App/releases/latest"><b>⬇ Setup.exe (neueste Version)</b></a> ·
 <a href="ANLEITUNG.md">Anleitung</a> ·
+<a href="CHAT-ZUSAMMENFASSUNG.md">Wie es gebaut wurde</a> ·
+<a href="GEPLANT.md">Geplant</a> ·
 <a href="KONZEPT.md">Konzept</a> ·
 <a href="#english">English</a>
 </p>
@@ -49,6 +51,16 @@ Alle Accounts, Abos, Verträge, Webseiten und Serien an einem Ort – verschlüs
 
 Bedienung im Detail: [ANLEITUNG.md](ANLEITUNG.md)
 
+## Versionen
+
+| Version | Datum | Was ist neu | Download |
+|---|---|---|---|
+| **v2** | 07.12.2026 | Logo wie ABEM Vault / ARGOS-Tracker („ALL ACCOUNTS APP“), deutlichere Rahmen, Goldrahmen ums Fenster | [A3_v2_Setup.exe](https://github.com/VrilyaSSLuxion/A3-All-Accounts-App/releases/tag/v2) |
+| v1 | 03.12.2026 | Erste Version mit allen Funktionen | [A3_v1_Setup.exe](https://github.com/VrilyaSSLuxion/A3-All-Accounts-App/releases/tag/v1) |
+
+Wie das Programm entstanden ist, welche Probleme es gab und wie es weitergeht:
+[CHAT-ZUSAMMENFASSUNG.md](CHAT-ZUSAMMENFASSUNG.md) · [GEPLANT.md](GEPLANT.md)
+
 ## Daten & Sicherheit
 
 - Alles bleibt **lokal** im Ordner `daten\` neben dem Programm (SQLite). Es gibt keinen Server und kein Konto.
@@ -82,7 +94,7 @@ pip install pywebview pystray pillow pyinstaller cryptography pykeepass openpyxl
 | `app/web/index.html` | gesamte Oberfläche |
 | `installer/` | PyInstaller-Build und Setup-Assistent |
 
-Geplant: Mac und Linux, danach Android/iPhone.
+Geplant: Mac und Linux, danach Android/iPhone – Einzelheiten in [GEPLANT.md](GEPLANT.md).
 
 ---
 
